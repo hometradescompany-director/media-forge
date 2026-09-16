@@ -1,0 +1,27 @@
+# Media Forge
+
+Media Forge is the root product in this repository. World Weaver — the
+infinite continuity canvas — is its first application and interface surface.
+
+## Identity and lineage
+
+- Repository: `hometradescompany-director/media-forge` (private)
+- Root product: **Media Forge**
+- First application surface: **World Weaver**
+- Historical / current names for the same lineage: **The Forge**,
+  **MindForge**, **World Weaver**. These are aliases along one continuous
+  lineage; this repository's creation is a custody event, not the origin of
+  the Forge.
+- Current Lovable project id: `995593f6-bb03-4373-a951-10f637970a0d`
+
+## Truth boundary
+
+Media Forge owns its own narrative, world, media and production truth. The
+Forge codebase is product-owned and lives here; it was never part of Atlas,
+so no extraction from Atlas occurred or was required.
+
+## Atlas relationship
+
+Atlas remains the federation / continuity host only. The declared seam is
+`ForgeMediaHandoff/v1` — currently a declaration/contract boundary; no live
+transport, token or endpoint is implied by this repository's existence.
