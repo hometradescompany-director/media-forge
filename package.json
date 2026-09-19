@@ -1,0 +1,14 @@
+{
+  "name": "@endless-technologies/media-forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Continuity-native media production primitives for World Weaver and Reality Engine.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/**/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}
