@@ -90,6 +90,9 @@ export function createXianxiaAgencySession(
       qi: 3,
       standing: 0,
       secrecy: 5,
+      awareness: 3,
+      lifeState: "alive",
+      cultivationIntegrity: 100,
       realm: "Body Tempering",
       path: "Unwritten",
     },
@@ -101,7 +104,16 @@ export function createXianxiaAgencySession(
     kind: "character",
     name: "Wei Rong",
     status: "canonical",
-    attributes: {\n      qi: 4,\n      standing: 2,\n      secrecy: 3,\n      awareness: 3,\n      lifeState: "alive",\n      cultivationIntegrity: 100,\n      cultivationState: "intact",\n      realm: "Body Tempering",\n    },
+    attributes: {
+      qi: 4,
+      standing: 2,
+      secrecy: 3,
+      awareness: 3,
+      lifeState: "alive",
+      cultivationIntegrity: 100,
+      cultivationState: "intact",
+      realm: "Body Tempering",
+    },
     version: 1,
   }, "event:seed:rival"));
 
