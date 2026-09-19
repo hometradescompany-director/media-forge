@@ -115,20 +115,22 @@ function parseIntentFrame(
   const goals = requireArray(raw, "goals").map(value => {
     const atom = parseSemanticAtom(value);
     if (!isRecord(value)) throw new Error("Goal must be an object");
-    const priority = requireString(value, "priority");
-    if (priority !== "required" && priority !== "preferred") {
+    const rawPriority = requireString(value, "priority");
+    if (rawPriority !== "required" && rawPriority !== "preferred") {
       throw new Error("Intent goal priority must be required or preferred");
     }
+    const priority: "required" | "preferred" = rawPriority;
     return { ...atom, priority };
   });
 
   const constraints = requireArray(raw, "constraints").map(value => {
     const atom = parseSemanticAtom(value);
     if (!isRecord(value)) throw new Error("Constraint must be an object");
-    const mode = requireString(value, "mode");
-    if (mode !== "must" && mode !== "avoid" && mode !== "prefer") {
+    const rawMode = requireString(value, "mode");
+    if (rawMode !== "must" && rawMode !== "avoid" && rawMode !== "prefer") {
       throw new Error("Intent constraint mode must be must, avoid, or prefer");
     }
+    const mode: "must" | "avoid" | "prefer" = rawMode;
     return { ...atom, mode };
   });
 
