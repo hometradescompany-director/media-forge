@@ -49,7 +49,7 @@ export class WorldWeaver {
     };
 
     this.worlds.set(worldId, state);
-    this.events.push({ type: "world.created", worldId, at });
+    this.events.push({ type: "world.created", worldId, revision: 0, at });
     return state;
   }
 
@@ -84,6 +84,8 @@ export class WorldWeaver {
       type: "entity.introduced",
       worldId: entity.worldId,
       entityId: entity.id,
+      entity,
+      revision: next.revision,
       at,
     });
     return next;
@@ -111,6 +113,8 @@ export class WorldWeaver {
       type: "relationship.changed",
       worldId: relationship.worldId,
       relationshipId: relationship.id,
+      relationship,
+      revision: next.revision,
       at,
     });
     return next;
@@ -188,6 +192,7 @@ export class WorldWeaver {
       proposalId,
       evaluationId,
       revision: evaluation.candidateState.revision,
+      operations: [...proposal.operations, ...evaluation.derivedOperations],
       at,
     });
 
