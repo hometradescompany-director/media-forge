@@ -3,3 +3,4 @@ export * from "./policies/relationship-endpoint-policy.js";
 export * from "./reality-engine/index.js";
 export * from "./reality-engine/consequences.js";
 export * from "./world-weaver/index.js";
+export * from "./world-weaver/replay.js";
