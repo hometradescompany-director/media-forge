@@ -83,7 +83,7 @@ export interface PolicyFinding {
 
 export interface EvaluationEvidence {
   id: EvidenceId;
-  kind: "input" | "policy-finding" | "derived-state";
+  kind: "input" | "policy-finding" | "derived-consequence" | "derived-state";
   data: Readonly<Record<string, unknown>>;
 }
 
@@ -95,6 +95,8 @@ export interface TransitionEvaluation {
   accepted: boolean;
   findings: readonly PolicyFinding[];
   evidence: readonly EvaluationEvidence[];
+  /** Deterministic one-hop effects derived from explicit consequence rules. */
+  derivedOperations: readonly TransitionOperation[];
   candidateState?: WorldState;
 }
 
