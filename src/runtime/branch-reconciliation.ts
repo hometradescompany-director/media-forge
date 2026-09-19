@@ -14,6 +14,7 @@ export interface BranchReconciliationPlan {
   branchId: string;
   branchBaseEventCount: number;
   parentEventCount: number;
+  branchEventIds: readonly string[];
   stale: boolean;
   cleanBranchEventIds: readonly string[];
   conflicts: readonly BranchConflict[];
@@ -67,6 +68,7 @@ export function planBranchReconciliation(
     branchId: branch.branchId,
     branchBaseEventCount: branch.baseEventCount,
     parentEventCount: parentEvents.length,
+    branchEventIds: branch.events.map(event => event.id),
     stale: parentEvents.length !== branch.baseEventCount,
     cleanBranchEventIds,
     conflicts,
