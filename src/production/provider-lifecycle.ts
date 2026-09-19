@@ -222,8 +222,8 @@ export function assessProviderRoute(args: {
     routing,
     migrationRequired,
     causes,
-    lifecycleObservationId: lifecycle?.observationId,
-    healthObservationId: health?.observationId,
+    ...(lifecycle ? { lifecycleObservationId: lifecycle.observationId } : {}),
+    ...(health ? { healthObservationId: health.observationId } : {}),
   };
 }
 
