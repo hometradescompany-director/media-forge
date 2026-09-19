@@ -14,3 +14,11 @@ jobs:
       - run: bun install
       - run: bun run typecheck
       - run: bun test
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: media-browser-smoke-evidence
+          path: test-results/browser-smoke/
+          if-no-files-found: warn
