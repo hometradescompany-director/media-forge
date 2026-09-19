@@ -10,6 +10,7 @@ import {
   WorldState,
 } from "../contracts.js";
 import { IdFactory, RealityEngine } from "../reality-engine/index.js";
+import type { ConsequenceRule } from "../reality-engine/consequences.js";
 
 export class SequentialIdFactory implements IdFactory {
   private value = 0;
@@ -29,9 +30,10 @@ export class WorldWeaver {
 
   constructor(
     private readonly idFactory: IdFactory = new SequentialIdFactory(),
-    policies: readonly EvaluationPolicy[] = []
+    policies: readonly EvaluationPolicy[] = [],
+    consequenceRules: readonly ConsequenceRule[] = []
   ) {
-    this.realityEngine = new RealityEngine(idFactory, policies);
+    this.realityEngine = new RealityEngine(idFactory, policies, consequenceRules);
   }
 
   createWorld(worldId: WorldId, at = new Date().toISOString()): WorldState {
