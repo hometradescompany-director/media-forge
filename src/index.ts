@@ -31,3 +31,4 @@ export * from "./runtime/branch-reconciliation.js";
 export * from "./runtime/branch-promotion.js";
 export * from "./runtime/timeline-matrix.js";
 export * from "./runtime/contradictions.js";
+export * from "./world-weaver/viewport.js";
