@@ -12,6 +12,7 @@ export * from "./production/consent.js";
 export * from "./production/continuity-lock.js";
 export * from "./production/derivatives.js";
 export * from "./production/export-readiness.js";
+export * from "./production/performance-lineage.js";
 export * from "./production/presence.js";
 export * from "./production/reunion-package.js";
 export * from "./production/review.js";
