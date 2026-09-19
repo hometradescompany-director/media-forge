@@ -64,8 +64,9 @@ test("recursive understudy chain preserves role but not identity or authority", 
 
 test("substitution cannot silently change represented identity", () => {
   const broken = assignments();
+  const leaf = broken[2]!;
   broken[2] = {
-    ...broken[2],
+    ...leaf,
     representedNodeId: "character:jeff",
   };
 
@@ -77,8 +78,9 @@ test("substitution cannot silently change represented identity", () => {
 
 test("lineage cycles are rejected", () => {
   const broken = assignments();
+  const root = broken[0]!;
   broken[0] = {
-    ...broken[0],
+    ...root,
     kind: "understudy",
     sourceAssignmentId: "perf:chang-as-jeff-as-dean",
   };
