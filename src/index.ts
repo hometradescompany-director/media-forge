@@ -21,3 +21,4 @@ export * from "./runtime/replay.js";
 
 export * from "./runtime/topology.js";
 export * from "./runtime/spotlight.js";
+export * from "./runtime/continuity-budget.js";
