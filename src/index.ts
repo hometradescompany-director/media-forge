@@ -29,3 +29,4 @@ export * from "./runtime/branches.js";
 export * from "./runtime/mutation-target.js";
 export * from "./runtime/branch-reconciliation.js";
 export * from "./runtime/branch-promotion.js";
+export * from "./runtime/timeline-matrix.js";
