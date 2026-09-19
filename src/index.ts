@@ -6,6 +6,7 @@ export * from "./world-weaver/index.js";
 export * from "./world-weaver/replay.js";
 export * from "./world-weaver/spotlight.js";
 export * from "./world-weaver/continuity-budget.js";
+export * from "./world-weaver/causal-wake.js";
 
 export * from "./media/capabilities.js";
 export * from "./media/manifest.js";
