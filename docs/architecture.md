@@ -103,6 +103,122 @@ new canonical projection
 
 Rejected and abandoned paths remain provenance. They are not silently deleted.
 
+## Attention topology
+
+The persistent-world runtime now separates **world existence** from **attention**.
+
+```text
+                         canonical WorldState
+                                │
+                                ├──────────────┐
+                                │              │
+                                ▼              ▼
+                    SpotlightProjection   canonical events
+                    finite visible set    since revision N
+                                │              │
+                                │              ▼
+                                │      causal wake derivation
+                                │      bounded by graph depth
+                                │              │
+                                └──────┬───────┘
+                                       ▼
+                              continuity budget
+                             bounded background work
+                                       │
+                     ┌─────────────────┼─────────────────┐
+                     ▼                 ▼                 ▼
+                 foreground       background work      deferred
+                 fully active      bounded active       sleeping
+                     │                 │                 │
+                     └─────────────────┴─────────────────┘
+                                       │
+                                all remain canonical
+```
+
+This is a projection and scheduling topology, not a second truth store.
+
+### Spotlight projection
+
+Owns:
+- the bounded visible slice of a canonical world.
+
+Knows:
+- one `WorldState`;
+- ordered anchor entity ids;
+- required entity ids;
+- a visible-entity capacity;
+- relationship topology.
+
+Emits:
+- no canon event.
+
+Maintains:
+- references only: visible entities, off-screen entities and visible
+  relationships.
+
+Invariant:
+- changing the camera changes the view, not reality.
+
+### Continuity budget
+
+Owns:
+- scheduling attention across foreground, bounded background work and deferred
+  continuity.
+
+Knows:
+- canonical `WorldState`;
+- one `SpotlightProjection`;
+- explicit off-screen priority ids;
+- relationship topology;
+- a background compute budget.
+
+Emits:
+- no canon event.
+
+Maintains:
+- references only. Every entity belongs to exactly one attention tier for a
+  pass: foreground, background work or deferred.
+
+Invariant:
+- zero background compute is valid. Persistence does not require continuous
+  simulation.
+
+### Causal wake
+
+Owns:
+- deriving off-screen wake priorities from canonical state changes.
+
+Knows:
+- current `WorldState`;
+- current `SpotlightProjection`;
+- canonical Media Forge events after a supplied revision;
+- relationship topology;
+- a graph-depth bound;
+- a wake-count bound.
+
+Emits:
+- no canon event.
+
+Maintains:
+- no independent persistence. Wake ids are inputs to the existing continuity
+  budget.
+
+Invariant:
+- proposals, evaluations and other non-canonical provenance do not wake the
+  world. Only canonical state-changing events can create wake priority.
+
+### Attention laws
+
+1. **Finite spotlight, persistent world.**
+2. **Finite compute, persistent world.**
+3. **Deferred does not mean deleted, demoted, frozen or irrelevant.**
+4. **Causal relevance wakes continuity; elapsed wall-clock time does not have
+   to.**
+5. **A wake plan is attention metadata, not a state transition.**
+6. **Foreground impact does not consume off-screen wake budget.**
+7. **All projection and scheduling inputs are revision-bound; stale projections
+   cannot silently operate on newer canon.**
+
 ## Invariants
 
 1. A proposal is not canon.
@@ -117,6 +233,9 @@ Rejected and abandoned paths remain provenance. They are not silently deleted.
    evaluated.
 10. Unknown, contradictory and missing information must remain typed rather
     than being guessed into existence.
+11. Visibility never establishes existence.
+12. Deferred compute never establishes absence.
+13. Attention planning never changes canon.
 
 ## First implementation target
 
@@ -133,3 +252,83 @@ The first executable slice is intentionally narrow:
 
 This is enough to prove the architecture without pretending the entire media
 pipeline exists.
+
+## Developmental provenance
+
+### 2026-09-20 — Finite spotlight over persistent world
+
+- **Change:** World Weaver gained a bounded spotlight projection that can expose
+  only the entities needed for the current scene or viewpoint while preserving
+  every off-screen entity in the same canonical `WorldState`.
+- **Replaces:** the implicit coupling between "exists in the world" and "must be
+  present in the current rendered/authoring frame."
+- **Why:** a human design observation while re-watching *Community* identified
+  the production constraint clearly: a sitcom can only foreground a small
+  ensemble at once, but that screen-time limit need not mean the rest of the
+  world ceases to exist.
+- **Evidence:** PR #20, `Add bounded spotlight projection without shrinking the
+  world`, opened 2026-09-19T16:29:38Z; branch
+  `build/spotlight-projection-20260920`; head
+  `e68c168423b4c6c0e25e16dd22735617960b50a0`. GitHub subsequently reported
+  the PR mergeable. Test code was added for seven visible entities over a
+  nine-entity canonical world, refocusing without changing revision, and
+  rejecting a required cast larger than capacity.
+- **Status:** candidate
+- **Consequence:** made it possible to model visibility as a bounded projection
+  and opened the next question: how much off-screen continuity work should be
+  active.
+
+### 2026-09-20 — Finite background compute over persistent world
+
+- **Change:** World Weaver gained a continuity work planner that partitions a
+  world into foreground, bounded background work and deferred entities.
+- **Replaces:** the implicit assumption that every persistent off-screen entity
+  must consume active simulation compute on every pass.
+- **Why:** world persistence and computational activity are different concerns.
+  Deferred entities can remain canonical without being continuously simulated.
+- **Evidence:** PR #25, `Add bounded offscreen continuity work planning`,
+  opened 2026-09-19T16:34:14Z; branch
+  `build/continuity-budget-20260920`; head
+  `de8f15b475116676aeb5018436a2973e384ac1f0`. GitHub subsequently reported
+  the PR mergeable. Test code was added for exhaustive attention-tier
+  partitioning, explicit priority, zero background budget and stale projection
+  rejection.
+- **Status:** candidate
+- **Consequence:** established a cheap sleeping/deferred tier and separated
+  persistence cost from active continuity cost.
+
+### 2026-09-20 — Causal wake for deferred continuity
+
+- **Change:** deferred off-screen entities can now be promoted into continuity
+  priority only when new canonical history directly touches them or reaches
+  them through a bounded relationship neighbourhood.
+- **Replaces:** any need for timer-driven "NPC heartbeat" churn or continuous
+  re-simulation merely to preserve existence.
+- **Why:** relevance should propagate from actual state transitions. Canonical
+  events provide a deterministic wake signal while provenance-only events must
+  not create fictional consequences.
+- **Evidence:** PR #26, `Wake deferred continuity only when canon reaches it`,
+  opened 2026-09-19T16:37:13Z; branch `build/causal-wake-20260920`; head
+  `2bd14ff7bd182eb9db97e25fe126fbc8292ad3b5`. GitHub subsequently reported
+  the PR mergeable. Test code was added for direct off-screen wake, bounded
+  relationship propagation, foreground impact, zero wake budget and ignoring
+  non-canonical provenance events.
+- **Status:** candidate
+- **Consequence:** completed the first three-stage attention runtime:
+  spotlight → bounded background compute → event-driven causal wake.
+
+### 2026-09-20 — Validation standing of the attention-runtime sprint
+
+- **Change:** provenance explicitly records implementation standing separately
+  from validation standing.
+- **Replaces:** any inference that "PR opened" or "tests authored" means CI
+  passed.
+- **Why:** GitHub reported PRs #20, #25 and #26 mergeable, but no workflow runs
+  or commit-status results were observed on their respective heads during the
+  build session.
+- **Evidence:** connector observations immediately after each PR creation:
+  mergeable=true; workflow_runs=[]; statuses=[].
+- **Status:** held
+- **Consequence:** topology and code may be reviewed as implemented candidates,
+  but CI validation remains a typed absence until an actual run/status is
+  observed.
