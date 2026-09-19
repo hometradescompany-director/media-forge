@@ -124,11 +124,17 @@ export function compileRealityFrame(
       continue;
     }
 
+    const hydrationRequest: HydrationRequest = {
+      ...(request.hydration.maxRelationshipDepth !== undefined
+        ? { maxRelationshipDepth: request.hydration.maxRelationshipDepth }
+        : {}),
+      ...(request.hydration.maxContextNodes !== undefined
+        ? { maxContextNodes: request.hydration.maxContextNodes }
+        : {}),
+    };
+
     hydrationPackets.push(
-      buildHydrationPacket(graph, wakeItem, {
-        maxRelationshipDepth: request.hydration.maxRelationshipDepth,
-        maxContextNodes: request.hydration.maxContextNodes,
-      })
+      buildHydrationPacket(graph, wakeItem, hydrationRequest)
     );
   }
 
