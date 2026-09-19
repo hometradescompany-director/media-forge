@@ -24,6 +24,7 @@ export * from "./runtime/spotlight.js";
 export * from "./runtime/continuity-budget.js";
 export * from "./runtime/causal-wake.js";
 export * from "./genres/xianxia/agency.js";
+export * from "./genres/xianxia/command.js";
 export * from "./runtime/attention-cycle.js";
 export * from "./runtime/branches.js";
 export * from "./runtime/mutation-target.js";
