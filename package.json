@@ -6,11 +6,13 @@
   "description": "Core contracts and deterministic reality graph for Media Forge.",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/**/*.test.ts"
+    "test": "tsx --test test/**/*.test.ts",
+    "test:browser": "playwright test"
   },
   "devDependencies": {
     "@types/node": "^24.5.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "@playwright/test": "^1.58.0"
   }
 }
