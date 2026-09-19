@@ -32,7 +32,7 @@ export function topologicalShotOrder(
 ): string[] {
   validateShotDependencyGraph(graph);
 
-  const incoming = new Map(graph.shots.map(id => [id, 0] as const));
+  const incoming = new Map<string, number>(graph.shots.map(id => [id, 0]));
   const outgoing = new Map(graph.shots.map(id => [id, [] as string[]] as const));
 
   for (const dependency of graph.dependencies) {
