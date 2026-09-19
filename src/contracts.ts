@@ -104,18 +104,23 @@ export type MediaForgeEvent =
   | {
       type: "world.created";
       worldId: WorldId;
+      revision: 0;
       at: string;
     }
   | {
       type: "entity.introduced";
       worldId: WorldId;
       entityId: EntityId;
+      entity: WorldEntity;
+      revision: number;
       at: string;
     }
   | {
       type: "relationship.changed";
       worldId: WorldId;
       relationshipId: RelationshipId;
+      relationship: WorldRelationship;
+      revision: number;
       at: string;
     }
   | {
@@ -144,5 +149,6 @@ export type MediaForgeEvent =
       proposalId: ProposalId;
       evaluationId: EvaluationId;
       revision: number;
+      operations: readonly TransitionOperation[];
       at: string;
     };
