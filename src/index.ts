@@ -28,3 +28,4 @@ export * from "./runtime/attention-cycle.js";
 export * from "./runtime/branches.js";
 export * from "./runtime/mutation-target.js";
 export * from "./runtime/branch-reconciliation.js";
+export * from "./runtime/branch-promotion.js";
