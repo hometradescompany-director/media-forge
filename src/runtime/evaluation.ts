@@ -3,6 +3,7 @@ import type {
   RealityMutation,
 } from "../contracts.js";
 import { RealityGraph } from "../reality-graph.js";
+import { mutationTargetKey } from "./mutation-target.js";
 
 export interface RealityEvaluationContext {
   graph: RealityGraph;
@@ -28,19 +29,6 @@ export interface RealityEvaluation {
   directMutation: RealityMutation;
   derived: readonly ConsequenceDerivation[];
   conflicts: readonly string[];
-}
-
-function mutationTargetKey(mutation: RealityMutation): string {
-  switch (mutation.type) {
-    case "upsert_node":
-      return "node:" + mutation.node.id;
-    case "upsert_edge":
-      return "edge:" + mutation.edge.id;
-    case "supersede_node":
-      return "node:" + mutation.nodeId;
-    case "supersede_edge":
-      return "edge:" + mutation.edgeId;
-  }
 }
 
 export function evaluateRealityProposal(
