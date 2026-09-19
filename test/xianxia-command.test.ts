@@ -122,7 +122,7 @@ test("complex author language can become a rich semantic frame without a verb wh
   );
 
   const before = session.graph.node(session.ids.rivalId);
-  assert.equal(before?.attributes.cultivationState, undefined);
+  assert.equal(before?.attributes.cultivationState, "intact");
 
   const committed = commitXianxiaTurn(
     session,
