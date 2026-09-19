@@ -31,13 +31,20 @@ test("Media Forge browser render smoke fixture produces bounded runtime evidence
     });
 
     const version = browser.version();
-    const [browserProduct = "chromium", browserVersion = version] = version.split("/");
+    const browserVersion = version.includes("/") ? version.slice(version.lastIndexOf("/") + 1) : version;
+    const browserMajor = Number.parseInt(browserVersion.split(".")[0] ?? "", 10);
+    const minimumChromiumMajor = Number.parseInt(
+      process.env.MEDIA_FORGE_MIN_CHROMIUM_MAJOR ?? "153",
+      10,
+    );
+    expect(Number.isInteger(browserMajor)).toBe(true);
+    expect(browserMajor).toBeGreaterThanOrEqual(minimumChromiumMajor);
     const observedAt = new Date().toISOString();
 
     const evidence: BrowserRenderSmokeEvidenceV1 = {
       contract: BROWSER_RENDER_SMOKE_CONTRACT,
       fixture: "media-forge-browser-smoke/v1",
-      browserName: browserProduct || "chromium",
+      browserName,
       browserVersion: browserVersion || version,
       userAgent: String(raw.browser.userAgent),
       platform: String(raw.browser.platform),
