@@ -26,3 +26,5 @@ export * from "./runtime/causal-wake.js";
 export * from "./genres/xianxia/agency.js";
 export * from "./runtime/attention-cycle.js";
 export * from "./runtime/branches.js";
+export * from "./runtime/mutation-target.js";
+export * from "./runtime/branch-reconciliation.js";
