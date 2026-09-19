@@ -18,3 +18,6 @@ export * from "./production/review.js";
 
 export * from "./runtime/evaluation.js";
 export * from "./runtime/replay.js";
+
+export * from "./runtime/topology.js";
+export * from "./runtime/spotlight.js";
