@@ -4,6 +4,7 @@ export * from "./reality-engine/index.js";
 export * from "./reality-engine/consequences.js";
 export * from "./world-weaver/index.js";
 export * from "./world-weaver/replay.js";
+export * from "./world-weaver/spotlight.js";
 
 export * from "./media/capabilities.js";
 export * from "./media/manifest.js";
