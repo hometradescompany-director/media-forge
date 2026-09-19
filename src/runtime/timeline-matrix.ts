@@ -50,7 +50,7 @@ export function compareRealityBranches(
     throw new Error("Timeline matrix requires at least one branch");
   }
 
-  const [first] = branches;
+  const first = branches[0]!;
   const seenIds = new Set<string>();
 
   for (const branch of branches) {
