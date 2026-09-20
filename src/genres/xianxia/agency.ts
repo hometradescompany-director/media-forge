@@ -90,6 +90,9 @@ export function createXianxiaAgencySession(
       qi: 3,
       standing: 0,
       secrecy: 5,
+      awareness: 3,
+      lifeState: "alive",
+      cultivationIntegrity: 100,
       realm: "Body Tempering",
       path: "Unwritten",
     },
@@ -101,7 +104,16 @@ export function createXianxiaAgencySession(
     kind: "character",
     name: "Wei Rong",
     status: "canonical",
-    attributes: { qi: 4, standing: 2, secrecy: 3, realm: "Body Tempering" },
+    attributes: {
+      qi: 4,
+      standing: 2,
+      secrecy: 3,
+      awareness: 3,
+      lifeState: "alive",
+      cultivationIntegrity: 100,
+      cultivationState: "intact",
+      realm: "Body Tempering",
+    },
     version: 1,
   }, "event:seed:rival"));
 
@@ -119,7 +131,7 @@ export function createXianxiaAgencySession(
     kind: "location",
     name: "Jade Bell Courtyard",
     status: "canonical",
-    attributes: { danger: 2, witnesses: "disciples" },
+    attributes: { danger: 2, witnesses: "disciples", witnessPressure: 2 },
     version: 1,
   }, "event:seed:location"));
 

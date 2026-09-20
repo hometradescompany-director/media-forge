@@ -1,0 +1,268 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  ModelIntentInterpreter,
+  commitXianxiaTurn,
+  createXianxiaAgencySession,
+  proposeXianxiaTurn,
+  renderCommittedXianxiaTurn,
+  type IntentSemanticModel,
+} from "../src/index.js";
+
+test("complex author language can become a rich semantic frame without a verb whitelist", async () => {
+  const session = createXianxiaAgencySession();
+
+  const model: IntentSemanticModel = {
+    interpret: async ({ request }) => ({
+      id: "intent:jaded-bell:dantian",
+      scope: "action",
+      confidence: 0.97,
+      targets: [
+        { id: session.ids.rivalId, role: "opponent" },
+        { id: session.ids.locationId, role: "location" },
+      ],
+      goals: [
+        {
+          id: "goal:cripple",
+          predicate: "cripple_cultivation",
+          priority: "required",
+          objectId: session.ids.rivalId,
+          arguments: {},
+        },
+        {
+          id: "goal:life",
+          predicate: "preserve_life",
+          priority: "required",
+          objectId: session.ids.rivalId,
+          arguments: {},
+        },
+        {
+          id: "goal:exit",
+          predicate: "exit_scene",
+          priority: "preferred",
+          subjectId: request.actorId,
+          arguments: {},
+        },
+      ],
+      methods: [
+        {
+          id: "method:hilt",
+          predicate: "cultivation_strike",
+          subjectId: request.actorId,
+          objectId: session.ids.rivalId,
+          arguments: {
+            bodyTarget: "dantian",
+            potency: 3,
+            visibility: "covert",
+          },
+        },
+      ],
+      constraints: [
+        {
+          id: "constraint:not-kill",
+          predicate: "preserve_life",
+          mode: "must",
+          objectId: session.ids.rivalId,
+          arguments: {},
+        },
+        {
+          id: "constraint:hidden",
+          predicate: "avoid_detection",
+          mode: "must",
+          arguments: {},
+        },
+      ],
+      timing: [
+        {
+          id: "timing:elders-look-away",
+          predicate: "attention_shift",
+          arguments: { source: "elders" },
+        },
+      ],
+      directives: [
+        {
+          id: "directive:tone",
+          predicate: "prose_tone",
+          arguments: { value: "cold and economical" },
+        },
+      ],
+      continuation: { mode: "advance" },
+    }),
+  };
+
+  const interpreter = new ModelIntentInterpreter(
+    session.graph,
+    model,
+    "test-model"
+  );
+
+  const frame = await interpreter.interpret({
+    worldId: session.worldId,
+    sceneId: "scene:jade-bell",
+    actorId: session.ids.protagonistId,
+    sourceText:
+      "Wait until the elders look away, shatter his dantian with the hilt, leave him alive, and walk out before anyone realizes.",
+    visibleNodeIds: [
+      session.ids.protagonistId,
+      session.ids.rivalId,
+      session.ids.locationId,
+    ],
+    recentEventIds: session.graph.events().map(event => event.id),
+  });
+
+  assert.equal(frame.goals.length, 3);
+  assert.equal(frame.methods[0]?.predicate, "cultivation_strike");
+  assert.equal(frame.constraints[1]?.predicate, "avoid_detection");
+
+  const proposal = proposeXianxiaTurn(session, frame);
+  assert.equal(proposal.resolution.status, "resolved");
+  assert.ok(
+    proposal.resolution.achievedGoalIds.includes("goal:cripple")
+  );
+
+  const before = session.graph.node(session.ids.rivalId);
+  assert.equal(before?.attributes.cultivationState, "intact");
+
+  const committed = commitXianxiaTurn(
+    session,
+    proposal,
+    "author:jarrod"
+  );
+
+  const after = session.graph.node(session.ids.rivalId);
+  assert.equal(after?.attributes.cultivationState, "crippled");
+  assert.equal(after?.attributes.lifeState, "alive");
+  assert.equal(committed.packet.continuation.mode, "advance");
+
+  const prose = await renderCommittedXianxiaTurn(committed, {
+    render: async packet =>
+      "Rendered from facts: " + packet.immutableFacts.join(" | "),
+  });
+
+  assert.match(prose, /cultivationState=crippled/);
+});
+
+test("requesting death does not guarantee death when world state cannot support it", async () => {
+  const session = createXianxiaAgencySession();
+  const actor = session.graph.node(session.ids.protagonistId);
+  const rival = session.graph.node(session.ids.rivalId);
+
+  assert.ok(actor);
+  assert.ok(rival);
+
+  session.graph.append({
+    id: "event:test:weaken-actor",
+    worldId: session.worldId,
+    occurredAt: "2026-09-20T00:00:00Z",
+    recordedAt: "2026-09-20T00:00:00Z",
+    provenance: { sourceType: "human", sourceId: "test" },
+    mutation: {
+      type: "upsert_node",
+      node: {
+        ...actor,
+        attributes: { ...actor.attributes, qi: 0 },
+        version: actor.version + 1,
+      },
+    },
+  });
+
+  session.graph.append({
+    id: "event:test:strengthen-rival",
+    worldId: session.worldId,
+    occurredAt: "2026-09-20T00:00:00Z",
+    recordedAt: "2026-09-20T00:00:00Z",
+    provenance: { sourceType: "human", sourceId: "test" },
+    mutation: {
+      type: "upsert_node",
+      node: {
+        ...rival,
+        attributes: {
+          ...rival.attributes,
+          qi: 30,
+          realm: "Core Formation",
+          awareness: 8,
+        },
+        version: rival.version + 1,
+      },
+    },
+  });
+
+  const frame = {
+    id: "intent:impossible-kill",
+    worldId: session.worldId,
+    sceneId: "scene:boss",
+    actorId: session.ids.protagonistId,
+    scope: "action" as const,
+    sourceText: "Kill him and move on.",
+    targets: [{ id: session.ids.rivalId, role: "opponent" }],
+    goals: [{
+      id: "goal:kill",
+      predicate: "kill",
+      priority: "required" as const,
+      objectId: session.ids.rivalId,
+      arguments: {},
+    }],
+    methods: [{
+      id: "method:strike",
+      predicate: "martial_strike",
+      subjectId: session.ids.protagonistId,
+      objectId: session.ids.rivalId,
+      arguments: { potency: 1 },
+    }],
+    constraints: [],
+    timing: [],
+    directives: [],
+    continuation: { mode: "advance" as const },
+    provenance: {
+      sourceType: "human" as const,
+      sourceId: "author:jarrod",
+    },
+  };
+
+  const proposal = proposeXianxiaTurn(session, frame);
+  assert.equal(proposal.resolution.status, "partial");
+  assert.ok(
+    proposal.resolution.failedGoalIds.includes("goal:kill")
+  );
+
+  commitXianxiaTurn(session, proposal, "author:jarrod");
+
+  assert.equal(
+    session.graph.node(session.ids.rivalId)?.attributes.lifeState,
+    "alive"
+  );
+});
+
+test("unknown semantic intent is preserved and blocked instead of guessed", () => {
+  const session = createXianxiaAgencySession();
+
+  const frame = {
+    id: "intent:moon",
+    worldId: session.worldId,
+    sceneId: "scene:moon",
+    actorId: session.ids.protagonistId,
+    scope: "author" as const,
+    sourceText: "Make the moon remember him.",
+    targets: [],
+    goals: [{
+      id: "goal:moon-memory",
+      predicate: "moon_remembers_character",
+      priority: "required" as const,
+      arguments: {},
+    }],
+    methods: [],
+    constraints: [],
+    timing: [],
+    directives: [],
+    continuation: { mode: "hold" as const },
+    provenance: {
+      sourceType: "human" as const,
+      sourceId: "author:jarrod",
+    },
+  };
+
+  const proposal = proposeXianxiaTurn(session, frame);
+  assert.equal(proposal.resolution.status, "blocked");
+  assert.equal(proposal.resolution.findings[0]?.code, "no_resolver_rule");
+});

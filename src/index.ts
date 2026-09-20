@@ -1,6 +1,9 @@
 export * from "./contracts.js";
 export * from "./reality-graph.js";
 
+export * from "./intent/frame.js";
+export * from "./intent/model-interpreter.js";
+
 export * from "./media/capabilities.js";
 export * from "./media/continuity-loom.js";
 export * from "./media/manifest.js";
@@ -18,6 +21,7 @@ export * from "./production/review.js";
 
 export * from "./runtime/evaluation.js";
 export * from "./runtime/replay.js";
+export * from "./runtime/intent-resolution.js";
 
 export * from "./runtime/topology.js";
 export * from "./runtime/spotlight.js";
@@ -25,6 +29,8 @@ export * from "./runtime/continuity-budget.js";
 export * from "./runtime/causal-wake.js";
 export * from "./runtime/lazy-hydration.js";
 export * from "./genres/xianxia/agency.js";
+export * from "./genres/xianxia/resolver.js";
+export * from "./genres/xianxia/turn.js";
 export * from "./runtime/attention-cycle.js";
 export * from "./runtime/branches.js";
 export * from "./runtime/mutation-target.js";
