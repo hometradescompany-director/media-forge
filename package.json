@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/**/*.test.ts",
     "test:browser": "playwright test",
-    "play:xianxia": "tsx src/cli/xianxia-play.ts"
+    "play:xianxia": "tsx src/cli/xianxia-play.ts",
+    "render:xianxia-json": "tsx src/cli/export-xianxia-render-pack.ts"
   },
   "devDependencies": {
     "@types/node": "^24.5.0",
