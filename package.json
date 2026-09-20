@@ -7,7 +7,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/**/*.test.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "play:xianxia": "tsx src/cli/xianxia-play.ts"
   },
   "devDependencies": {
     "@types/node": "^24.5.0",
