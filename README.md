@@ -26,23 +26,50 @@ Atlas remains the federation / continuity host only. The declared seam is
 `ForgeMediaHandoff/v1` — currently a declaration/contract boundary; no live
 transport, token or endpoint is implied by this repository's existence.
 
-
 ## Playable Xianxia Agency Edition
 
-A bounded playable entry point now runs directly against the repository's real
-Xianxia agency runtime:
+The repo now contains a replayable Agency Edition entry point backed by the
+real Xianxia runtime and Reality Graph:
 
 ```bash
 npm install
 npm run play:xianxia
 ```
 
-The player selects **force**, **guile**, or **restraint**. A choice is first
-proposed and becomes canonical only after explicit confirmation. Every committed
-choice changes Lin Jian's state, produces a chronicle beat, and appends to the
-same in-session Reality Graph event history.
+The player can describe supported physical actions in ordinary language, for
+example:
 
-This CLI is intentionally a thin surface over the existing runtime, not a
-second world-state implementation. The published World Weaver UI remains the
-intended graphical Agency Edition surface when its Lovable build pipeline is
-available.
+```text
+draw my sword and defeat Wei Rong
+feint while he is distracted, then strike without being seen
+cripple his dantian but keep him alive
+```
+
+The semantic resolver evaluates the attempt against canonical world state
+before anything becomes true. The proposed result is shown first and only
+becomes canon after explicit confirmation. If the current rules cannot support
+an action, the request stays non-canonical instead of being invented into the
+world.
+
+The original **force / guile / restraint** agency loop remains available as a
+fallback for simpler actions.
+
+### Continuity
+
+Committed Reality Events are saved after each turn to:
+
+```text
+.reality-generator/xianxia-agency.json
+```
+
+Set `REALITY_GENERATOR_SAVE` to choose another path. On restart the event log
+is replayed into the Reality Graph, so the world resumes from its actual
+history rather than silently reseeding. Invalid or corrupted saves fail closed
+and are not overwritten.
+
+Useful commands inside the game are `status`, `history`, `save`, `new`,
+`help`, and `quit`.
+
+This CLI remains a thin interface over the existing runtime, not a second
+world-state implementation. World Weaver remains the intended graphical Agency
+Edition surface.
