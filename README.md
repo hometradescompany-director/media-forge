@@ -25,3 +25,24 @@ so no extraction from Atlas occurred or was required.
 Atlas remains the federation / continuity host only. The declared seam is
 `ForgeMediaHandoff/v1` — currently a declaration/contract boundary; no live
 transport, token or endpoint is implied by this repository's existence.
+
+
+## Playable Xianxia Agency Edition
+
+A bounded playable entry point now runs directly against the repository's real
+Xianxia agency runtime:
+
+```bash
+npm install
+npm run play:xianxia
+```
+
+The player selects **force**, **guile**, or **restraint**. A choice is first
+proposed and becomes canonical only after explicit confirmation. Every committed
+choice changes Lin Jian's state, produces a chronicle beat, and appends to the
+same in-session Reality Graph event history.
+
+This CLI is intentionally a thin surface over the existing runtime, not a
+second world-state implementation. The published World Weaver UI remains the
+intended graphical Agency Edition surface when its Lovable build pipeline is
+available.
