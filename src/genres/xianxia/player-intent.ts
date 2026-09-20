@@ -1,4 +1,4 @@
-import type { IntentFrame, IntentGoal, SemanticAtom } from "../../intent/frame.js";
+import type { IntentConstraint, IntentFrame, IntentGoal, SemanticAtom } from "../../intent/frame.js";
 import type { XianxiaAgencySession } from "./agency.js";
 
 const hasAny = (text: string, terms: readonly string[]): boolean =>
@@ -109,7 +109,9 @@ export function interpretPlayerPhysicalIntent(
   }
 
   if (hasAny(text, ["trick", "deceive", "feint", "bluff", "pretend"])) {
-    methods.push(atom(sceneId + ":method:deception", "deception", { visibility: "covert" }));
+    methods.push(
+      atom(sceneId + ":method:deception", "deception", { visibility: "covert" })
+    );
   }
 
   const timing: SemanticAtom[] = [];
@@ -120,7 +122,7 @@ export function interpretPlayerPhysicalIntent(
     timing.push(atom(sceneId + ":timing:ambush", "ambush_window"));
   }
 
-  const constraints: IntentFrame["constraints"] = [];
+  const constraints: IntentConstraint[] = [];
   if (hasAny(text, ["unseen", "without being seen", "no one sees", "undetected"])) {
     constraints.push({
       ...atom(sceneId + ":constraint:undetected", "avoid_detection"),
@@ -129,7 +131,10 @@ export function interpretPlayerPhysicalIntent(
   }
   if (hasAny(text, ["hide my cultivation", "without revealing cultivation"])) {
     constraints.push({
-      ...atom(sceneId + ":constraint:hide-cultivation", "do_not_reveal_cultivation"),
+      ...atom(
+        sceneId + ":constraint:hide-cultivation",
+        "do_not_reveal_cultivation"
+      ),
       mode: "must",
     });
   }
