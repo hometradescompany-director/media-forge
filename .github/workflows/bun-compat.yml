@@ -1,0 +1,33 @@
+name: bun-compat
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "test/**"
+      - "package.json"
+      - ".github/workflows/bun-compat.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "test/**"
+      - "package.json"
+      - ".github/workflows/bun-compat.yml"
+  workflow_dispatch:
+
+jobs:
+  bun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install for compatibility proof
+        run: bun install
+      - name: Run Bun-native core verification
+        run: bun run check:bun
