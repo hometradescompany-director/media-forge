@@ -1,0 +1,1 @@
+import assert from"node:assert/strict";import test from"node:test";import{projectConsentGapReport}from"../src/runtime/sprint-100/consent-gap-report.js";test("Consent gap report",()=>{const r=projectConsentGapReport([],[{performerId:"p1",scopes:["voice"]}],"2026-09-21T00:00:00Z");assert.deepEqual(r.missing,["p1:voice"]);});
