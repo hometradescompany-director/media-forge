@@ -16,7 +16,7 @@ async function waitForServer(timeoutMs = 10_000): Promise<void> {
   throw new Error("Xianxia spatial server did not become ready");
 }
 
-test("Xianxia spatial renderer drives the real agency runtime in WebGL", async ({ page }) => {
+test("Xianxia spatial renderer drives the real agency runtime in WebGL", async ({ page }, testInfo) => {
   const child: ChildProcessWithoutNullStreams = spawn(
     process.execPath,
     ["scripts/xianxia-spatial-server.mjs"],
@@ -75,6 +75,11 @@ test("Xianxia spatial renderer drives the real agency runtime in WebGL", async (
     expect(state.protagonist.lastAgencyChoice).toBe("guile");
     expect(state.latestBeat?.choice).toBe("guile");
     expect(state.nonClaims).toContain("procedural browser renderer, not Unreal Engine 5");
+
+    await page.screenshot({
+      path: testInfo.outputPath("xianxia-spatial-proof.png"),
+      fullPage: true,
+    });
   } finally {
     child.kill("SIGTERM");
   }
