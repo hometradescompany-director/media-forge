@@ -2,15 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { RealityEvent } from "../src/contracts.js";
+import type { HumanReview } from "../src/production/review.js";
 import { RealityGraph } from "../src/reality-graph.js";
 import {
   evaluateRealityProposal,
   type ConsequenceRule,
 } from "../src/runtime/evaluation.js";
 import {
+  applyRealityCanonCommitPlan,
   commitRealityEvaluation,
   previewRealityCanonCommit,
 } from "../src/runtime/canon-commit.js";
+import { REVIEWED_REALITY_CANON_COMMIT_POLICY } from "../src/runtime/canon-policy.js";
 
 const worldEvent: RealityEvent = {
   id: "event:world",
@@ -75,6 +78,17 @@ const derivedLocationRule: ConsequenceRule = {
   }],
 };
 
+function approval(subjectId: string): HumanReview {
+  return {
+    reviewId: "review:" + subjectId,
+    subjectId,
+    reviewerId: "human:reviewer",
+    decision: "approved",
+    decidedAt: "2026-09-21T00:01:30Z",
+    rationale: "Reviewed continuity and consequence boundary.",
+  };
+}
+
 test("preview validates a commit plan without mutating reality", () => {
   const graph = new RealityGraph();
   graph.append(worldEvent);
@@ -97,6 +111,8 @@ test("preview validates a commit plan without mutating reality", () => {
   assert.deepEqual(graph.snapshot(), before);
   assert.equal(plan.events.length, 2);
   assert.equal(plan.receipt.proposalEventId, proposal.id);
+  assert.equal(plan.receipt.parentEventCountBefore, 1);
+  assert.equal(plan.receipt.parentEventCountAfter, 3);
 });
 
 test("commit promotes only the explicit proposal and preserves derived truth status", () => {
@@ -121,6 +137,28 @@ test("commit promotes only the explicit proposal and preserves derived truth sta
   assert.equal(graph.node("location:1")?.status, "candidate");
   assert.equal(receipt.emittedEventIds.length, 2);
   assert.equal(graph.events().length, 3);
+});
+
+test("reviewed mode preserves the approval review identity in the receipt", () => {
+  const graph = new RealityGraph();
+  graph.append(worldEvent);
+  const proposal = proposalEvent();
+  const evaluation = evaluateRealityProposal(graph, proposal, []);
+  const review = approval(proposal.id);
+
+  const receipt = commitRealityEvaluation(
+    graph,
+    proposal,
+    evaluation,
+    "human:editor",
+    "2026-09-21T00:02:00Z",
+    {
+      policy: REVIEWED_REALITY_CANON_COMMIT_POLICY,
+      reviews: [review],
+    }
+  );
+
+  assert.equal(receipt.approvalReviewId, review.reviewId);
 });
 
 test("commit fails closed without an explicit human committer", () => {
@@ -181,7 +219,7 @@ test("commit fails closed when evaluation conflicts remain", () => {
         "human:editor",
         "2026-09-21T00:02:00Z"
       ),
-    /unresolved conflicts/
+    /unresolved/
   );
   assert.equal(graph.events().length, 1);
 });
@@ -253,4 +291,43 @@ test("commit refuses an evaluation from a different proposal", () => {
     /does not belong/
   );
   assert.equal(graph.events().length, 1);
+});
+
+test("a preflight plan cannot commit after the Reality Graph frontier moves", () => {
+  const graph = new RealityGraph();
+  graph.append(worldEvent);
+  const proposal = proposalEvent();
+  const evaluation = evaluateRealityProposal(graph, proposal, []);
+  const plan = previewRealityCanonCommit(
+    graph,
+    proposal,
+    evaluation,
+    "human:editor",
+    "2026-09-21T00:02:00Z"
+  );
+
+  graph.append({
+    id: "event:intervening",
+    worldId: "world:demo",
+    occurredAt: "2026-09-21T00:01:45Z",
+    recordedAt: "2026-09-21T00:01:45Z",
+    provenance: { sourceType: "human", sourceId: "other" },
+    mutation: {
+      type: "upsert_node",
+      node: {
+        id: "object:1",
+        kind: "object",
+        name: "Intervening object",
+        status: "canonical",
+        attributes: {},
+        version: 1,
+      },
+    },
+  });
+
+  assert.throws(
+    () => applyRealityCanonCommitPlan(graph, plan),
+    /moved after canon preflight/
+  );
+  assert.equal(graph.node("scene:1"), undefined);
 });
