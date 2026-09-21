@@ -57,6 +57,13 @@ test("Xianxia spatial renderer drives the real agency runtime in WebGL", async (
     expect(webgl.height).toBeGreaterThan(300);
     expect(webgl.rgba.some(channel => channel > 0)).toBe(true);
 
+    const beforeTravel = await page.evaluate(() => (window as any).__xianxiaSpatial.camera().travel);
+    await page.keyboard.down("KeyW");
+    await page.waitForTimeout(220);
+    await page.keyboard.up("KeyW");
+    const afterTravel = await page.evaluate(() => (window as any).__xianxiaSpatial.camera().travel);
+    expect(afterTravel[1]).toBeGreaterThan(beforeTravel[1]);
+
     await page.getByRole("button", { name: "GUILE" }).click();
     await expect(page.locator("#events")).toHaveText("7");
     await expect(page.locator("#qi")).toHaveText("4");
