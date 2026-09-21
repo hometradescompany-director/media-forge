@@ -27,7 +27,11 @@ export function dryRunReunionProduction(
   const shotOrder = topologicalShotOrder(input.shotGraph);
   const renderPlan = planRenderProviders(
     input.renderRequirements,
-    input.providers
+    input.providers,
+    {
+      intendedUse: "commercial",
+      allowExperimental: false,
+    }
   );
 
   return {
