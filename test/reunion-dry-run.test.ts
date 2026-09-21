@@ -43,7 +43,15 @@ test("runs a reunion plan without calling providers or changing canon", () => {
     }],
     providers: [{
       providerId: "provider:demo",
+      modelId: "model:demo",
+      routeKind: "hosted_service",
+      standing: "production",
       capabilities: ["image.edit.masked"],
+      commercialUse: {
+        standing: "permitted",
+        sourceRef: "https://example.invalid/provider-demo/terms",
+        observedAt: "2026-09-22T00:00:00Z",
+      },
     }],
   });
 
