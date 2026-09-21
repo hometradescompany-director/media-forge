@@ -1,0 +1,6 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectNodeKindDistribution}from"../src/runtime/sprint-100/node-kind-distribution.js";
+const a:RealityEvent={id:"e1",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"human:a"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"World",status:"canonical",attributes:{},version:1}}};
+const b:RealityEvent={...a,id:"e2",mutation:{type:"upsert_node",node:{id:"c",kind:"character",name:"Hero",status:"candidate",attributes:{qi:1},version:1}}};
+test("Node kind distribution deterministic",()=>{const g=new RealityGraph();g.append(a);g.append(b);assert.deepEqual(projectNodeKindDistribution(g),projectNodeKindDistribution(g));});
+test("Node kind distribution empty-safe",()=>assert.equal(projectNodeKindDistribution(new RealityGraph()).total,0));
+test("Node kind distribution read-only",()=>{const g=new RealityGraph();g.append(a);const before=g.snapshot();projectNodeKindDistribution(g);assert.deepEqual(g.snapshot(),before);});
