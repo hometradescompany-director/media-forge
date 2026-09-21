@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectWorldHealthSummary}from"../src/runtime/sprint-100/world-health-summary.js";
+const e:RealityEvent={id:"e",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("World health summary deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectWorldHealthSummary(g),projectWorldHealthSummary(g));});
+test("World health summary empty-safe",()=>{const r=projectWorldHealthSummary(new RealityGraph());assert.equal(r.feature,"world-health-summary");});
+test("World health summary read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectWorldHealthSummary(g);assert.deepEqual(g.snapshot(),before);});
