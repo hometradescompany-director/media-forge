@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectNodeSupersessionChains}from"../src/runtime/sprint-100/node-supersession-chains.js";
+const e:RealityEvent={id:"e1",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Node supersession chain audit deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectNodeSupersessionChains(g),projectNodeSupersessionChains(g));});
+test("Node supersession chain audit empty-safe",()=>assert.equal(projectNodeSupersessionChains(new RealityGraph()).totalEvents,0));
+test("Node supersession chain audit read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectNodeSupersessionChains(g);assert.deepEqual(g.snapshot(),before);});
