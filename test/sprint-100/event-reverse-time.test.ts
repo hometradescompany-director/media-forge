@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";import test from "node:test";import type {RealityEvent} from "../src/contracts.js";import {RealityGraph} from "../src/reality-graph.js";import{projectEventReverseTime}from"../src/runtime/sprint-100/event-reverse-time.js";
+const e:RealityEvent={id:"e1",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:01Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"human:a"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Recorded-before-occurred audit deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectEventReverseTime(g),projectEventReverseTime(g));});
+test("Recorded-before-occurred audit empty-safe",()=>{assert.equal(projectEventReverseTime(new RealityGraph()).total,0);});
+test("Recorded-before-occurred audit read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectEventReverseTime(g);assert.deepEqual(g.snapshot(),before);});
