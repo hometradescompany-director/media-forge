@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectTruthStateSummary}from"../src/runtime/sprint-100/truth-state-summary.js";
+const e:RealityEvent={id:"e",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Truth-state summary deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectTruthStateSummary(g),projectTruthStateSummary(g));});
+test("Truth-state summary empty-safe",()=>{const r=projectTruthStateSummary(new RealityGraph());assert.equal(r.feature,"truth-state-summary");});
+test("Truth-state summary read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectTruthStateSummary(g);assert.deepEqual(g.snapshot(),before);});
