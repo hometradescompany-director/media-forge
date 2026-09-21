@@ -2,9 +2,16 @@ import type {
   RealityEvent,
   RealityMutation,
 } from "../contracts.js";
+import type { HumanReview } from "../production/review.js";
 import { RealityGraph } from "../reality-graph.js";
-import { mutationTargetKey } from "./mutation-target.js";
 import type { RealityEvaluation } from "./evaluation.js";
+import {
+  assertRealityCanonCommitAdmissible,
+  DEFAULT_REALITY_CANON_COMMIT_POLICY,
+  inspectRealityCanonCommit,
+  type RealityCanonCommitInspection,
+  type RealityCanonCommitPolicy,
+} from "./canon-policy.js";
 import { replayRealityEvents } from "./replay.js";
 
 export const REALITY_CANON_COMMIT_CONTRACT =
@@ -16,13 +23,23 @@ export interface RealityCanonCommitReceipt {
   worldId: string;
   committedBy: string;
   committedAt: string;
+  approvalReviewId?: string;
+  parentEventCountBefore: number;
+  parentEventCountAfter: number;
+  parentLastEventIdBefore?: string;
   emittedEventIds: readonly string[];
   derivedIds: readonly string[];
 }
 
 export interface RealityCanonCommitPlan {
   receipt: RealityCanonCommitReceipt;
+  inspection: RealityCanonCommitInspection;
   events: readonly RealityEvent[];
+}
+
+export interface RealityCanonCommitOptions {
+  reviews?: readonly HumanReview[];
+  policy?: RealityCanonCommitPolicy;
 }
 
 function canonicalizeExplicitMutation(
@@ -53,44 +70,29 @@ function canonicalizeExplicitMutation(
   }
 }
 
-function assertEvaluationMatchesProposal(
-  proposalEvent: RealityEvent,
-  evaluation: RealityEvaluation
-): void {
-  if (evaluation.proposalEventId !== proposalEvent.id) {
-    throw new Error(
-      "Reality evaluation does not belong to the supplied proposal event"
-    );
-  }
-
-  const proposedTarget = mutationTargetKey(proposalEvent.mutation);
-  const evaluatedTarget = mutationTargetKey(evaluation.directMutation);
-
-  if (proposedTarget !== evaluatedTarget) {
-    throw new Error(
-      "Reality evaluation target does not match the supplied proposal"
-    );
-  }
-}
-
 export function buildRealityCanonCommitPlan(
+  graph: RealityGraph,
   proposalEvent: RealityEvent,
   evaluation: RealityEvaluation,
   committedBy: string,
-  at: string
+  at: string,
+  options: RealityCanonCommitOptions = {}
 ): RealityCanonCommitPlan {
-  if (!committedBy.trim()) {
-    throw new Error("Reality canon commit requires an explicit human committer");
-  }
+  const policy =
+    options.policy ?? DEFAULT_REALITY_CANON_COMMIT_POLICY;
+  const reviews = options.reviews ?? [];
+  const inspection = inspectRealityCanonCommit(
+    proposalEvent,
+    evaluation,
+    committedBy,
+    at,
+    reviews,
+    policy
+  );
 
-  if (evaluation.conflicts.length > 0) {
-    throw new Error(
-      "Reality canon commit blocked by unresolved conflicts: " +
-        evaluation.conflicts.join(" | ")
-    );
-  }
+  assertRealityCanonCommitAdmissible(inspection);
 
-  assertEvaluationMatchesProposal(proposalEvent, evaluation);
+  const parentEvents = graph.events();
 
   const directEvent: RealityEvent = {
     id: proposalEvent.id + ":canon",
@@ -122,12 +124,17 @@ export function buildRealityCanonCommitPlan(
 
   return {
     events,
+    inspection,
     receipt: {
       contract: REALITY_CANON_COMMIT_CONTRACT,
       proposalEventId: proposalEvent.id,
       worldId: proposalEvent.worldId,
       committedBy,
       committedAt: at,
+      approvalReviewId: inspection.approval?.reviewId,
+      parentEventCountBefore: parentEvents.length,
+      parentEventCountAfter: parentEvents.length + events.length,
+      parentLastEventIdBefore: parentEvents.at(-1)?.id,
       emittedEventIds: events.map(event => event.id),
       derivedIds: evaluation.derived.map(derivation => derivation.id),
     },
@@ -139,13 +146,16 @@ export function previewRealityCanonCommit(
   proposalEvent: RealityEvent,
   evaluation: RealityEvaluation,
   committedBy: string,
-  at: string
+  at: string,
+  options: RealityCanonCommitOptions = {}
 ): RealityCanonCommitPlan {
   const plan = buildRealityCanonCommitPlan(
+    graph,
     proposalEvent,
     evaluation,
     committedBy,
-    at
+    at,
+    options
   );
 
   replayRealityEvents([...graph.events(), ...plan.events]);
@@ -153,24 +163,58 @@ export function previewRealityCanonCommit(
   return plan;
 }
 
-export function commitRealityEvaluation(
+function assertFrontierUnchanged(
   graph: RealityGraph,
-  proposalEvent: RealityEvent,
-  evaluation: RealityEvaluation,
-  committedBy: string,
-  at: string
+  plan: RealityCanonCommitPlan
+): void {
+  const current = graph.events();
+
+  if (current.length !== plan.receipt.parentEventCountBefore) {
+    throw new Error(
+      "Reality Graph moved after canon preflight; rebuild commit plan"
+    );
+  }
+
+  if (
+    current.at(-1)?.id !== plan.receipt.parentLastEventIdBefore
+  ) {
+    throw new Error(
+      "Reality Graph frontier changed after canon preflight; rebuild commit plan"
+    );
+  }
+}
+
+export function applyRealityCanonCommitPlan(
+  graph: RealityGraph,
+  plan: RealityCanonCommitPlan
 ): RealityCanonCommitReceipt {
-  const plan = previewRealityCanonCommit(
-    graph,
-    proposalEvent,
-    evaluation,
-    committedBy,
-    at
-  );
+  assertFrontierUnchanged(graph, plan);
+
+  replayRealityEvents([...graph.events(), ...plan.events]);
 
   for (const event of plan.events) {
     graph.append(event);
   }
 
   return plan.receipt;
+}
+
+export function commitRealityEvaluation(
+  graph: RealityGraph,
+  proposalEvent: RealityEvent,
+  evaluation: RealityEvaluation,
+  committedBy: string,
+  at: string,
+  options: RealityCanonCommitOptions = {}
+): RealityCanonCommitReceipt {
+  const plan = previewRealityCanonCommit(
+    graph,
+    proposalEvent,
+    evaluation,
+    committedBy,
+    at,
+    options
+  );
+
+  return applyRealityCanonCommitPlan(graph, plan);
 }
