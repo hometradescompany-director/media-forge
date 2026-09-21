@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/**/*.test.ts",
     "test:browser": "playwright test",
-    "play:xianxia": "tsx src/cli/xianxia-play.ts"
+    "play:xianxia": "tsx src/cli/xianxia-play.ts",
+    "test:bun": "bun test test/**/*.test.ts",
+    "check:bun": "bun run typecheck && bun run test:bun"
   },
   "devDependencies": {
     "@types/node": "^24.5.0",
