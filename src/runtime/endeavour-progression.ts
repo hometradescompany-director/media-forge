@@ -78,6 +78,10 @@ export function recordEndeavourEvidence(
     throw new Error("Endeavour evidence must cite at least one source event");
   }
 
+  if (new Set(request.sourceEventIds).size !== request.sourceEventIds.length) {
+    throw new Error("Endeavour evidence source events must be unique");
+  }
+
   const eventIds = new Set(graph.events().map(event => event.id));
   for (const sourceEventId of request.sourceEventIds) {
     if (!eventIds.has(sourceEventId)) {
