@@ -6,7 +6,7 @@ import {
   type NarrativeSignal,
   type WorldResolution,
 } from "../../runtime/intent-resolution.js";
-import type { XianxiaAgencySession } from "./agency.js";
+import { preserveOpenIntent, type OpenIntentReceipt } from "../../runtime/open-intent.js";\nimport type { XianxiaAgencySession } from "./agency.js";
 import { xianxiaIntentRules } from "./resolver.js";
 
 export interface XianxiaTurnProposal {
@@ -27,6 +27,11 @@ export interface XianxiaRenderPacket {
 
 export interface XianxiaCommittedTurn {
   receipt: IntentCommitReceipt;
+  packet: XianxiaRenderPacket;
+}
+
+export interface XianxiaOpenIntent {
+  receipt: OpenIntentReceipt;
   packet: XianxiaRenderPacket;
 }
 
@@ -140,8 +145,32 @@ export function commitXianxiaTurn(
   };
 }
 
+export function commitXianxiaOpenIntent(
+  session: XianxiaAgencySession,
+  proposal: XianxiaTurnProposal,
+  committedBy: string,
+  at = "2026-09-20T00:00:00Z"
+): XianxiaOpenIntent {
+  const receipt = preserveOpenIntent(
+    session.graph,
+    proposal.intent,
+    proposal.resolution,
+    committedBy,
+    at
+  );
+
+  return {
+    receipt,
+    packet: projectXianxiaRenderPacket(
+      session,
+      proposal,
+      [receipt.intentEventId, receipt.endeavourEventId, receipt.pursuitEventId]
+    ),
+  };
+}
+
 export async function renderCommittedXianxiaTurn(
-  turn: XianxiaCommittedTurn,
+  turn: XianxiaCommittedTurn | XianxiaOpenIntent,
   renderer: XianxiaNarrativeRenderer
 ): Promise<string> {
   return renderer.render(turn.packet);
