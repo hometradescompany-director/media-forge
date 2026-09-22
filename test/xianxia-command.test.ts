@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   ModelIntentInterpreter,
   frameOpenIntent,
+  recordEndeavourEvidence,
   commitXianxiaOpenIntent,
   commitXianxiaTurn,
   createXianxiaAgencySession,
@@ -336,5 +337,101 @@ test("arbitrary player language becomes a canonical open endeavour without claim
       node.attributes.worldBoundaryBreached === true
     ),
     false
+  );
+});
+
+
+test("research can turn an open endeavour into an evidenced capability", () => {
+  const session = createXianxiaAgencySession();
+  const frame = frameOpenIntent({
+    id: "intent:world-boundary-research",
+    worldId: session.worldId,
+    sceneId: "scene:research",
+    actorId: session.ids.protagonistId,
+    sourceText:
+      "Study the laws of this world until I can engineer toward crossing its boundary.",
+    sourceId: "player:test",
+  });
+
+  const proposal = proposeXianxiaTurn(session, frame);
+  const open = commitXianxiaOpenIntent(
+    session,
+    proposal,
+    "player:test"
+  );
+
+  const sourceA = "event:test:experiment-a";
+  const sourceB = "event:test:experiment-b";
+
+  for (const [id, name] of [
+    [sourceA, "Boundary resonance experiment"],
+    [sourceB, "Repeatable discontinuity experiment"],
+  ] as const) {
+    session.graph.append({
+      id,
+      worldId: session.worldId,
+      occurredAt: "2026-09-22T00:00:00Z",
+      recordedAt: "2026-09-22T00:00:00Z",
+      provenance: { sourceType: "human", sourceId: "player:test" },
+      mutation: {
+        type: "upsert_node",
+        node: {
+          id: "observation:" + id,
+          kind: "event",
+          name,
+          status: "canonical",
+          attributes: { reproducible: true },
+          version: 1,
+        },
+      },
+    });
+  }
+
+  const first = recordEndeavourEvidence(session.graph, {
+    endeavourNodeId: open.receipt.endeavourNodeId,
+    actorId: session.ids.protagonistId,
+    sourceEventIds: [sourceA],
+    evidenceStrength: 2,
+    summary: "The boundary exhibits a repeatable resonance.",
+    committedBy: "player:test",
+    capability: {
+      id: "capability:boundary-engineering",
+      name: "Boundary Engineering",
+      threshold: 5,
+    },
+  });
+
+  assert.equal(first.capabilityNodeId, undefined);
+  assert.equal(
+    session.graph.node("capability:boundary-engineering"),
+    undefined
+  );
+
+  const second = recordEndeavourEvidence(session.graph, {
+    endeavourNodeId: open.receipt.endeavourNodeId,
+    actorId: session.ids.protagonistId,
+    sourceEventIds: [sourceB],
+    evidenceStrength: 3,
+    summary: "The discontinuity can be reproduced under controlled conditions.",
+    committedBy: "player:test",
+    capability: {
+      id: "capability:boundary-engineering",
+      name: "Boundary Engineering",
+      threshold: 5,
+      attributes: {
+        description:
+          "The actor now has enough evidenced understanding to attempt boundary-engineering actions.",
+      },
+    },
+  });
+
+  assert.equal(second.evidenceScore, 5);
+  assert.equal(
+    session.graph.node("capability:boundary-engineering")?.kind,
+    "capability"
+  );
+  assert.equal(
+    session.graph.node("capability:boundary-engineering")?.attributes.sourceEndeavourId,
+    open.receipt.endeavourNodeId
   );
 });
