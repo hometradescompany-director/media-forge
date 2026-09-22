@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
   ModelIntentInterpreter,
-  commitXianxiaTurn,
+  commitXianxiaOpenIntent,\n  commitXianxiaTurn,
   createXianxiaAgencySession,
   proposeXianxiaTurn,
   renderCommittedXianxiaTurn,
@@ -265,4 +265,32 @@ test("unknown semantic intent is preserved and blocked instead of guessed", () =
   const proposal = proposeXianxiaTurn(session, frame);
   assert.equal(proposal.resolution.status, "blocked");
   assert.equal(proposal.resolution.findings[0]?.code, "no_resolver_rule");
+
+  const preserved = commitXianxiaOpenIntent(
+    session,
+    proposal,
+    "author:jarrod"
+  );
+
+  const endeavour = session.graph.node(preserved.receipt.endeavourNodeId);
+  assert.equal(endeavour?.kind, "endeavour");
+  assert.equal(endeavour?.attributes.standing, "open");
+  assert.equal(endeavour?.attributes.sourceIntentId, "intent:moon");
+  assert.match(
+    String(endeavour?.attributes.evidenceBoundary),
+    /records a pursued programme only/
+  );
+
+  const pursuit = session.graph.edge(
+    `edge:pursues:${session.ids.protagonistId}:${preserved.receipt.endeavourNodeId}`
+  );
+  assert.equal(pursuit?.kind, "pursues");
+
+  assert.equal(
+    session.graph.snapshot().nodes.some(node =>
+      node.name === "Moon remembers Lin Jian" ||
+      node.attributes.moonMemory === true
+    ),
+    false
+  );
 });
