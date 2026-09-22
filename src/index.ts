@@ -6,7 +6,7 @@ export * from "./intent/model-interpreter.js";
 
 export * from "./media/capabilities.js";
 export * from "./media/continuity-loom.js";
-export * from "./media/manifest.js";
+export * from "./media/manifest.js";\n\nexport * from "./adapters/compute-workload-handoff.js";\nexport * from "./adapters/swarm-compute-projection.js";
 
 export * from "./production/availability.js";
 export * from "./production/capture.js";
