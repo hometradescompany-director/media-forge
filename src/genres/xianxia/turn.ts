@@ -6,7 +6,8 @@ import {
   type NarrativeSignal,
   type WorldResolution,
 } from "../../runtime/intent-resolution.js";
-import { preserveOpenIntent, type OpenIntentReceipt } from "../../runtime/open-intent.js";\nimport type { XianxiaAgencySession } from "./agency.js";
+import { preserveOpenIntent, type OpenIntentReceipt } from "../../runtime/open-intent.js";
+import type { XianxiaAgencySession } from "./agency.js";
 import { xianxiaIntentRules } from "./resolver.js";
 
 export interface XianxiaTurnProposal {
