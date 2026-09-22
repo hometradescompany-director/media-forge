@@ -10,12 +10,16 @@
     "test:browser": "playwright test",
     "play:xianxia": "tsx src/cli/xianxia-play.ts",
     "test:bun": "bun test test/**/*.test.ts",
-    "check:bun": "bun run typecheck && bun run test:bun"
+    "demo:dev": "vite site",
+    "demo:build": "vite build site --outDir ../site-dist --emptyOutDir",
+    "check:bun": "bun run typecheck && bun run test:bun",
+    "check:surface": "bun run check:bun && bun run demo:build"
   },
   "devDependencies": {
     "@types/node": "^24.5.0",
     "tsx": "^4.19.0",
     "typescript": "^5.9.0",
-    "@playwright/test": "^1.58.0"
+    "@playwright/test": "^1.58.0",
+    "vite": "^7.3.6"
   }
 }

@@ -1,0 +1,32 @@
+import { commitXianxiaChoice, createXianxiaAgencySession, proposeXianxiaChoice, type XianxiaChoice, type XianxiaChoiceProposal, type XianxiaChronicleBeat } from "../src/genres/xianxia/agency.ts";
+import "./styles.css";
+const session=createXianxiaAgencySession();
+let scene=1;
+let pending:XianxiaChoiceProposal|null=null;
+const chronicle:XianxiaChronicleBeat[]=[];
+const app=document.querySelector<HTMLDivElement>("#app");
+if(!app) throw new Error("World Weaver mount missing");
+const copy:Record<XianxiaChoice,{title:string,body:string,glyph:string}>={
+ force:{title:"Force",body:"Answer openly. Gain visible strength, lose secrecy.",glyph:"火"},
+ guile:{title:"Guile",body:"Advance beneath the obvious story and preserve the deeper path.",glyph:"影"},
+ restraint:{title:"Restraint",body:"Refuse the easy escalation and keep future moves alive.",glyph:"静"}
+};
+const choices:XianxiaChoice[]=["force","guile","restraint"];
+function hero(){ const h=session.graph.node(session.ids.protagonistId); if(!h) throw new Error("Lin Jian absent"); return h; }
+function render(){
+ const h=hero(); const a=h.attributes; const eventCount=session.graph.events().length;
+ const choiceHtml=choices.map(function(choice){ const c=copy[choice]; const sel=pending?.choice===choice?" selected":""; return "<button class=\"choice"+sel+"\" data-choice=\""+choice+"\"><span class=\"glyph\">"+c.glyph+"</span><span><strong>"+c.title+"</strong><small>"+c.body+"</small></span><i>→</i></button>"; }).join("");
+ const proposalHtml=pending ? "<article class=\"proposal\"><div class=\"proposal-top\"><div><span class=\"eyebrow\">Candidate transition</span><h3>"+copy[pending.choice].title+"</h3></div><span class=\"candidate\">Not canon</span></div><p>"+copy[pending.choice].body+"</p><div class=\"proposal-meta\"><span><small>Derived</small><strong>"+pending.evaluation.derived.length+"</strong></span><span><small>Conflicts</small><strong>"+pending.evaluation.conflicts.length+"</strong></span><span><small>Events now</small><strong>"+eventCount+"</strong></span></div><div class=\"proposal-actions\"><button id=\"discard\" class=\"ghost\">Discard proposal</button><button id=\"commit\" class=\"commit\">Commit to canon</button></div></article>" : "<div class=\"empty-proposal\"><span>◇</span><p>Select an approach to create a candidate transition. The Reality Graph remains unchanged.</p></div>";
+ const beatHtml=chronicle.length ? chronicle.slice().reverse().map(function(beat,index){ return "<article class=\"beat\"><span class=\"beat-index\">"+String(chronicle.length-index).padStart(2,"0")+"</span><div><span class=\"beat-choice\">"+beat.choice+"</span><h3>"+beat.title+"</h3><p>"+beat.prose+"</p><div class=\"anchors\">"+beat.continuityAnchors.map(function(x){return "<code>"+x+"</code>";}).join("")+"</div></div></article>"; }).join("") : "<div class=\"empty-chronicle\"><span>未</span><p>No player decision has entered canon yet.<br>The seeded world exists; your path is still unwritten.</p></div>";
+ app.innerHTML="<header class=\"topbar\"><a class=\"brand\" href=\"#top\"><span class=\"sigil\">WW</span><span><strong>World Weaver</strong><small>Media Forge · Agency Edition</small></span></a><div class=\"canon\"><i></i><span><strong>Reality Graph live</strong><small>"+eventCount+" canonical events</small></span></div></header>"+
+ "<main id=\"top\"><section class=\"hero\"><div><span class=\"eyebrow\">Xianxia Agency Edition</span><h1>A world that remembers<br><em>what you actually chose.</em></h1><p>Jade Bell Courtyard. Lin Jian faces Wei Rong. Choose a posture, inspect the proposal, then decide whether it becomes canon.</p><div class=\"rule\"><b>01</b><span><strong>Proposal first.</strong> Nothing changes until you confirm.</span></div></div>"+
+ "<div class=\"world-map\"><div class=\"moon\"></div><div class=\"thread t1\"></div><div class=\"thread t2\"></div><div class=\"thread t3\"></div><div class=\"node hero-node\"><span>林</span><strong>Lin Jian</strong><small>Protagonist</small></div><div class=\"node rival-node\"><span>魏</span><strong>Wei Rong</strong><small>Rival</small></div><div class=\"node sect-node\"><span>雲</span><strong>Azure Cloud</strong><small>Sect</small></div><div class=\"node place-node\"><span>鐘</span><strong>Jade Bell</strong><small>Courtyard</small></div></div></section>"+
+ "<section class=\"state\"><div><small>Qi</small><strong>"+String(a.qi??"?")+"</strong></div><div><small>Standing</small><strong>"+String(a.standing??"?")+"</strong></div><div><small>Secrecy</small><strong>"+String(a.secrecy??"?")+"</strong></div><div><small>Realm</small><strong>"+String(a.realm??"?")+"</strong></div><div><small>Last choice</small><strong>"+String(a.lastAgencyChoice??"unwritten")+"</strong></div></section>"+
+ "<section class=\"agency\"><div class=\"section-head\"><div><span class=\"eyebrow\">Scene "+String(scene).padStart(2,"0")+"</span><h2>How do you move?</h2></div><p>Strategic postures, not canned attack buttons. The runtime derives consequences from the choice and preserved world state.</p></div><div class=\"choices\">"+choiceHtml+"</div>"+proposalHtml+"</section>"+
+ "<section class=\"chronicle\"><div class=\"section-head\"><div><span class=\"eyebrow\">Chronicle</span><h2>Canon leaves a wake.</h2></div><span class=\"counter\">"+chronicle.length+" committed</span></div><div class=\"beats\">"+beatHtml+"</div></section>"+
+ "<section class=\"closing\"><span class=\"eyebrow\">Media Forge principle</span><h2>The narrator may decorate reality.<br>The narrator does not get to rewrite it.</h2></section></main>";
+ document.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach(function(button){ button.addEventListener("click",function(){ const choice=button.dataset.choice as XianxiaChoice; pending=proposeXianxiaChoice(session,"scene:agency:"+scene,choice,"player:web"); render(); }); });
+ document.querySelector<HTMLButtonElement>("#discard")?.addEventListener("click",function(){ pending=null; render(); });
+ document.querySelector<HTMLButtonElement>("#commit")?.addEventListener("click",function(){ if(!pending) return; const beat=commitXianxiaChoice(session,pending,"player:web","2026-09-22T10:"+String(scene).padStart(2,"0")+":00Z"); chronicle.push(beat); scene+=1; pending=null; render(); });
+}
+render();
