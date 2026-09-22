@@ -145,6 +145,7 @@ export function preserveOpenIntent(
         status: "canonical",
         attributes: {
           standing: "open",
+          worldId: intent.worldId,
           actorId: intent.actorId,
           sourceIntentId: intent.id,
           sceneId: intent.sceneId,
