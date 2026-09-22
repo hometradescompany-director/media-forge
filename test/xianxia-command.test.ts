@@ -435,3 +435,119 @@ test("research can turn an open endeavour into an evidenced capability", () => {
     open.receipt.endeavourNodeId
   );
 });
+
+
+test("a formerly blocked action becomes resolvable after capability emergence", () => {
+  const session = createXianxiaAgencySession();
+
+  const action = {
+    id: "intent:attempt-boundary-engineering",
+    worldId: session.worldId,
+    sceneId: "scene:boundary-attempt",
+    actorId: session.ids.protagonistId,
+    scope: "action" as const,
+    sourceText: "Use boundary engineering to open a stable passage through the world boundary.",
+    targets: [],
+    goals: [{
+      id: "goal:cross-boundary",
+      predicate: "cross_world_boundary",
+      priority: "required" as const,
+      subjectId: session.ids.protagonistId,
+      arguments: {},
+    }],
+    methods: [{
+      id: "method:boundary-engineering",
+      predicate: "use_capability",
+      subjectId: session.ids.protagonistId,
+      objectId: "capability:boundary-engineering",
+      arguments: {
+        capabilityId: "capability:boundary-engineering",
+      },
+    }],
+    constraints: [],
+    timing: [],
+    directives: [],
+    continuation: { mode: "advance" as const },
+    provenance: {
+      sourceType: "human" as const,
+      sourceId: "player:test",
+    },
+  };
+
+  const before = proposeXianxiaTurn(session, action);
+  assert.equal(before.resolution.status, "blocked");
+  assert.equal(
+    before.resolution.findings[0]?.code,
+    "required_capability_absent"
+  );
+
+  const researchFrame = frameOpenIntent({
+    id: "intent:research-boundary-engineering",
+    worldId: session.worldId,
+    sceneId: "scene:research",
+    actorId: session.ids.protagonistId,
+    sourceText: "Research the boundary until I understand how to engineer it.",
+    sourceId: "player:test",
+  });
+  const researchProposal = proposeXianxiaTurn(session, researchFrame);
+  const research = commitXianxiaOpenIntent(
+    session,
+    researchProposal,
+    "player:test"
+  );
+
+  const sourceEventId = "event:test:boundary-breakthrough";
+  session.graph.append({
+    id: sourceEventId,
+    worldId: session.worldId,
+    occurredAt: "2026-09-22T00:00:00Z",
+    recordedAt: "2026-09-22T00:00:00Z",
+    provenance: { sourceType: "human", sourceId: "player:test" },
+    mutation: {
+      type: "upsert_node",
+      node: {
+        id: "observation:boundary-breakthrough",
+        kind: "event",
+        name: "Boundary geometry becomes reproducible",
+        status: "canonical",
+        attributes: { reproducible: true },
+        version: 1,
+      },
+    },
+  });
+
+  recordEndeavourEvidence(session.graph, {
+    endeavourNodeId: research.receipt.endeavourNodeId,
+    actorId: session.ids.protagonistId,
+    sourceEventIds: [sourceEventId],
+    evidenceStrength: 5,
+    summary: "A reproducible geometry supports practical boundary manipulation.",
+    committedBy: "player:test",
+    capability: {
+      id: "capability:boundary-engineering",
+      name: "Boundary Engineering",
+      threshold: 5,
+      attributes: {
+        enabledGoalPredicates: ["cross_world_boundary"],
+      },
+    },
+  });
+
+  const after = proposeXianxiaTurn(session, action);
+  assert.equal(after.resolution.status, "resolved");
+  assert.ok(
+    after.resolution.achievedGoalIds.includes("goal:cross-boundary")
+  );
+  assert.match(
+    after.resolution.signals[0]?.text ?? "",
+    /because Boundary Engineering exists/
+  );
+
+  commitXianxiaTurn(session, after, "player:test");
+
+  const actor = session.graph.node(session.ids.protagonistId);
+  assert.equal(
+    actor?.attributes.lastCapabilityId,
+    "capability:boundary-engineering"
+  );
+});
