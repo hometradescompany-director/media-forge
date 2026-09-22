@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   ModelIntentInterpreter,
+  frameOpenIntent,
   commitXianxiaOpenIntent,
   commitXianxiaTurn,
   createXianxiaAgencySession,
@@ -291,6 +292,48 @@ test("unknown semantic intent is preserved and blocked instead of guessed", () =
     session.graph.snapshot().nodes.some(node =>
       node.name === "Moon remembers Lin Jian" ||
       node.attributes.moonMemory === true
+    ),
+    false
+  );
+});
+
+
+test("arbitrary player language becomes a canonical open endeavour without claiming success", () => {
+  const session = createXianxiaAgencySession();
+  const frame = frameOpenIntent({
+    id: "intent:break-heaven",
+    worldId: session.worldId,
+    sceneId: "scene:long-horizon",
+    actorId: session.ids.protagonistId,
+    sourceText:
+      "Spend a century engineering toward a breach through the boundary of this world.",
+    sourceId: "player:test",
+  });
+
+  assert.equal(frame.scope, "arc");
+  assert.equal(frame.goals[0]?.predicate, "realize_open_intent");
+
+  const proposal = proposeXianxiaTurn(session, frame);
+  assert.equal(proposal.resolution.status, "blocked");
+  assert.equal(proposal.resolution.findings[0]?.code, "no_resolver_rule");
+
+  const preserved = commitXianxiaOpenIntent(
+    session,
+    proposal,
+    "player:test"
+  );
+
+  const endeavour = session.graph.node(preserved.receipt.endeavourNodeId);
+  assert.equal(endeavour?.kind, "endeavour");
+  assert.equal(endeavour?.attributes.standing, "open");
+  assert.match(
+    String(endeavour?.name),
+    /engineering toward a breach/
+  );
+
+  assert.equal(
+    session.graph.snapshot().nodes.some(node =>
+      node.attributes.worldBoundaryBreached === true
     ),
     false
   );
