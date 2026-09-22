@@ -529,6 +529,14 @@ test("a formerly blocked action becomes resolvable after capability emergence", 
       threshold: 5,
       attributes: {
         enabledGoalPredicates: ["cross_world_boundary"],
+        effectGoalPredicate: "cross_world_boundary",
+        effectNodeId: "location:boundary-passage",
+        effectNodeKind: "location",
+        effectNodeName: "Stable Boundary Passage",
+        effectAttributes: {
+          reachable: true,
+          destinationClass: "other-world",
+        },
       },
     },
   });
@@ -549,5 +557,17 @@ test("a formerly blocked action becomes resolvable after capability emergence", 
   assert.equal(
     actor?.attributes.lastCapabilityId,
     "capability:boundary-engineering"
+  );
+
+  const passage = session.graph.node("location:boundary-passage");
+  assert.equal(passage?.kind, "location");
+  assert.equal(passage?.attributes.reachable, true);
+  assert.equal(
+    passage?.attributes.createdByCapabilityId,
+    "capability:boundary-engineering"
+  );
+  assert.equal(
+    passage?.attributes.sourceIntentId,
+    "intent:attempt-boundary-engineering"
   );
 });
