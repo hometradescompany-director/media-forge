@@ -3,7 +3,8 @@ import test from "node:test";
 
 import {
   ModelIntentInterpreter,
-  commitXianxiaOpenIntent,\n  commitXianxiaTurn,
+  commitXianxiaOpenIntent,
+  commitXianxiaTurn,
   createXianxiaAgencySession,
   proposeXianxiaTurn,
   renderCommittedXianxiaTurn,
