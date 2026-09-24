@@ -47,3 +47,7 @@ second world-state implementation. The published World Weaver UI remains the
 intended graphical Agency Edition surface when its Lovable build pipeline is
 available.
 \n## World Weaver visual Agency surface\n\nA browser-rendered Agency Edition surface now lives in `site/` and calls the same Xianxia runtime as the CLI. Choice selection creates a candidate only; explicit commit is required before the Reality Graph changes.\n\n```bash\nbun install\nbun run demo:dev\n```\n
+
+## Engineering doctrine
+
+For the shared **POS Systems / “Welcome to the Shit Show”** engineering posture and its application in this repository, see [README.POS.md](README.POS.md).
