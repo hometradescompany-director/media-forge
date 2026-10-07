@@ -46,7 +46,16 @@ This CLI is intentionally a thin surface over the existing runtime, not a
 second world-state implementation. The published World Weaver UI remains the
 intended graphical Agency Edition surface when its Lovable build pipeline is
 available.
-\n## World Weaver visual Agency surface\n\nA browser-rendered Agency Edition surface now lives in `site/` and calls the same Xianxia runtime as the CLI. Choice selection creates a candidate only; explicit commit is required before the Reality Graph changes.\n\n```bash\nbun install\nbun run demo:dev\n```\n
+
+## World Weaver visual Agency surface
+
+A browser-rendered Agency Edition surface now lives in `site/` and calls the same Xianxia runtime as the CLI. Choice selection creates a candidate only; explicit commit is required before the Reality Graph changes.
+
+```bash
+bun install
+bun run demo:dev
+```
+
 
 ## Engineering doctrine
 
