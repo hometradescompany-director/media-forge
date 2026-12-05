@@ -23,6 +23,9 @@ export * from "./production/review.js";
 export * from "./runtime/evaluation.js";
 export * from "./runtime/replay.js";
 export * from "./runtime/intent-resolution.js";
+export * from "./runtime/open-intent.js";
+export * from "./runtime/endeavour-progression.js";
+export * from "./runtime/capability-resolution.js";
 
 export * from "./runtime/topology.js";
 export * from "./runtime/spotlight.js";

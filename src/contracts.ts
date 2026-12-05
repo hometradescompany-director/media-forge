@@ -8,7 +8,9 @@ export type RealityNodeKind =
   | "event"
   | "scene"
   | "shot"
-  | "asset";
+  | "asset"
+  | "endeavour"
+  | "capability";
 
 export type RealityEdgeKind =
   | "contains"
@@ -20,7 +22,9 @@ export type RealityEdgeKind =
   | "resolves"
   | "appears_in"
   | "represented_by"
-  | "depends_on";
+  | "depends_on"
+  | "pursues"
+  | "supports";
 
 export type TruthStatus =
   | "canonical"
