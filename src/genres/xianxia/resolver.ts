@@ -5,6 +5,7 @@ import type {
   IntentGoal,
   SemanticAtom,
 } from "../../intent/frame.js";
+import { CapabilityIntentResolver } from "../../runtime/capability-resolution.js";
 import type {
   IntentResolverRule,
   NarrativeSignal,
@@ -166,7 +167,29 @@ export class XianxiaActionResolver implements IntentResolverRule {
   readonly priority = 100;
 
   applies({ intent }: Parameters<IntentResolverRule["applies"]>[0]): boolean {
-    return intent.scope === "action";
+    if (intent.scope !== "action") return false;
+
+    const combatGoals = new Set([
+      "kill",
+      "defeat",
+      "incapacitate",
+      "cripple_cultivation",
+      "preserve_life",
+      "exit_scene",
+    ]);
+    const combatMethods = new Set([
+      "martial_strike",
+      "weapon_strike",
+      "qi_technique",
+      "cultivation_seal",
+      "cultivation_strike",
+      "deception",
+    ]);
+
+    return (
+      intent.goals.some(goal => combatGoals.has(goal.predicate)) ||
+      intent.methods.some(method => combatMethods.has(method.predicate))
+    );
   }
 
   resolve({
@@ -505,5 +528,5 @@ export class XianxiaActionResolver implements IntentResolverRule {
 }
 
 export function xianxiaIntentRules(): readonly IntentResolverRule[] {
-  return [new XianxiaActionResolver()];
+  return [new CapabilityIntentResolver(), new XianxiaActionResolver()];
 }

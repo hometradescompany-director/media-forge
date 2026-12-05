@@ -37,10 +37,21 @@ npm install
 npm run play:xianxia
 ```
 
-The player selects **force**, **guile**, or **restraint**. A choice is first
-proposed and becomes canonical only after explicit confirmation. Every committed
-choice changes Lin Jian's state, produces a chronicle beat, and appends to the
-same in-session Reality Graph event history.
+The CLI now asks **What do you do?** instead of presenting a finite verb
+menu. Existing immediate verbs such as **force**, **guile**, and **restraint**
+still resolve through their established world rules. Any other non-empty player
+instruction can enter canon as an **open endeavour** after explicit
+confirmation.
+
+An open endeavour is deliberately not a wish-fulfilment shortcut. The runtime
+records that the character has begun pursuing the stated goal while preserving
+the evidence boundary that no unsupported world effect has happened yet. Later
+resolver-supported events may advance, redirect, falsify, or complete that
+endeavour.
+
+This gives the playable surface the first executable version of the Reality
+Generator rule: **player intent is not limited by an authored action menu, but
+world effects remain limited by causal support.**
 
 This CLI is intentionally a thin surface over the existing runtime, not a
 second world-state implementation. The published World Weaver UI remains the
