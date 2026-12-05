@@ -34,7 +34,7 @@ export async function projectXianxiaExperience(
   projectionFrontier(session, copy);
   const system = systemProfile ? projectXianxiaSystem(session, copy, systemProfile) : null;
   return {
-    narration: await narrateCommittedXianxiaTurn(copy, narrator, lens),
+    narration: await narrateCommittedXianxiaTurn(copy, narrator, lens, session),
     system,
   };
 }

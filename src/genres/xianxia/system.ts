@@ -1,3 +1,4 @@
+import { projectXianxiaKnowledge, knowledgeNarratorFacts } from "./knowledge.js";
 import type { XianxiaAgencySession } from "./agency.js";
 import { projectionFrontier, type XianxiaProjectionTurn } from "./projection-boundary.js";
 
@@ -81,8 +82,22 @@ export function projectXianxiaSystem(
     });
   }
 
-  // Raw narrative signals have no visibility classification. Withhold until
-  // a world-defined observer policy exists; never infer access from capability names.
+  // Only the explicit scene knowledge partition supplies observation notices.
+  if (profile.capabilities.includes("observation")) {
+    const knowledge = projectXianxiaKnowledge(session, turn);
+    const bodies = knowledgeNarratorFacts(knowledge);
+    for (const [index, fact] of knowledge.facts.entries()) {
+      notices.push({
+        id: `system:${profile.id}:${turn.packet.intentId}:observation:${index}`,
+        title: "OBSERVATION",
+        body: bodies[index]!,
+        capability: "observation",
+        confidence: profile.reliability === "fallible" ? 0.55 : 0.85,
+        sourceEventIds: [fact.sourceEventId, fact.observationEventId],
+      });
+    }
+  }
+  // Raw warnings and unclassified narrative signals remain withheld.
   return { profile, notices };
 }
 

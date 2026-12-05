@@ -65,3 +65,21 @@ This in-process API does not sandbox arbitrary executable adapters, establish
 tenant authorization, provide a live model connection, or implement a public
 player-facing UI. Those are separate gates. The existing CLI remains a
 developer-facing diagnostic surface. No federation or deployment is enabled.
+
+### Scene-scoped knowledge (Grove stack F)
+
+A trusted graph writer may commit a canonical event node with
+`attributes.knowledgeObservation = { contract: "XianxiaKnowledgeObservation/v1",
+observerId, sceneId, subjectId, field, sourceEventId }`. This is a fictional
+world observation receipt, not an identity/access-control grant. The projection
+accepts only a matching protagonist and scene, a canonical character's latest
+source at observation time, and allowlisted realm/qi/standing values. It derives
+the value from the referenced historical event rather than trusting a supplied
+value. Missing, malformed, foreign, stale-at-observation or unclassified
+records contribute nothing. Later changes do not rewrite remembered values.
+
+The bounded narrator and eligible System observation notice receive anonymous
+subject labels and last-observed values; provenance remains attached to the
+trusted result, not the renderer input. No observation authoring workflow,
+revocation, cross-scene memory, public UI or tenant authorization is implemented.
+Raw signals and warnings remain withheld. No new canon store or live integration.
