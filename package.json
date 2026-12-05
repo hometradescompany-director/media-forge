@@ -9,6 +9,7 @@
     "test": "tsx --test test/**/*.test.ts",
     "test:browser": "playwright test",
     "play:xianxia": "tsx src/cli/xianxia-play.ts",
+    "render:xianxia-json": "tsx src/cli/export-xianxia-render-pack.ts",
     "test:bun": "bun test ./test",
     "demo:dev": "vite site",
     "demo:build": "vite build site --outDir ../site-dist --emptyOutDir",
