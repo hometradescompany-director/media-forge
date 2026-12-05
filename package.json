@@ -7,8 +7,10 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/**/*.test.ts",
-    "test:browser": "playwright test",
+    "test:browser": "tsc && playwright test",
     "play:xianxia": "tsx src/cli/xianxia-play.ts",
+    "build:spatial": "tsc",
+    "play:xianxia:spatial": "tsc && node scripts/xianxia-spatial-server.mjs",
     "test:bun": "bun test ./test",
     "demo:dev": "vite site",
     "demo:build": "vite build site --outDir ../site-dist --emptyOutDir",
