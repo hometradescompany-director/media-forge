@@ -1,3 +1,5 @@
+import type { XianxiaAgencySession } from "./agency.js";
+import { knowledgeNarratorFacts, projectXianxiaKnowledge } from "./knowledge.js";
 import type { NarrativeSignal } from "../../runtime/intent-resolution.js";
 import type { XianxiaRenderPacket } from "./turn.js";
 import { boundedNarratorPacket, type XianxiaProjectionTurn } from "./projection-boundary.js";
@@ -65,11 +67,19 @@ export class DeterministicXianxiaNarrator implements XianxiaNarrator {
 export async function narrateCommittedXianxiaTurn(
   turn: XianxiaProjectionTurn,
   narrator: XianxiaNarrator,
-  lens: XianxiaNarratorLens
+  lens: XianxiaNarratorLens,
+  session?: XianxiaAgencySession
 ): Promise<XianxiaNarration> {
   const packet = lens.omniscience === "bounded"
     ? boundedNarratorPacket(turn) : structuredClone(turn.packet);
+  const knowledge = lens.omniscience === "bounded" && session
+    ? projectXianxiaKnowledge(session, turn) : undefined;
+  if (knowledge) packet.immutableFacts = [...packet.immutableFacts, ...knowledgeNarratorFacts(knowledge)];
   const snapshot = structuredClone(packet);
+  const sourceEventIds = [...new Set([
+    ...turn.packet.sourceEventIds,
+    ...(knowledge?.facts.flatMap(fact => [fact.sourceEventId, fact.observationEventId]) ?? []),
+  ])];
   const lensSnapshot = structuredClone(lens);
   let prose: string;
   try {
@@ -85,6 +95,6 @@ export async function narrateCommittedXianxiaTurn(
     prose,
     immutableFacts: snapshot.immutableFacts,
     signals: snapshot.narrativeSignals,
-    sourceEventIds: [...turn.packet.sourceEventIds],
+    sourceEventIds,
   };
 }
