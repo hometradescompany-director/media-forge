@@ -9,7 +9,7 @@
     "test": "tsx --test test/**/*.test.ts",
     "test:browser": "playwright test",
     "play:xianxia": "tsx src/cli/xianxia-play.ts",
-    "test:bun": "bun test test/**/*.test.ts",
+    "test:bun": "bun test ./test",
     "demo:dev": "vite site",
     "demo:build": "vite build site --outDir ../site-dist --emptyOutDir",
     "check:bun": "bun run typecheck && bun run test:bun",
