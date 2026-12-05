@@ -44,3 +44,6 @@ export * from "./runtime/branch-promotion.js";
 export * from "./runtime/timeline-matrix.js";
 export * from "./runtime/contradictions.js";
 export * from "./world-weaver/viewport.js";
+export * from "./genres/xianxia/narrator.js";
+export * from "./genres/xianxia/system.js";
+export * from "./genres/xianxia/experience.js";
