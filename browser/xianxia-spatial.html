@@ -69,7 +69,7 @@
 
 <script>
 const canvas = document.getElementById("world");
-const gl = canvas.getContext("webgl", { antialias:false, alpha:false, powerPreference:"high-performance" });
+const gl = canvas.getContext("webgl", { antialias:false, alpha:false, preserveDrawingBuffer:true, powerPreference:"high-performance" });
 if (!gl) {
   document.getElementById("status").textContent = "WebGL unavailable. Renderer could not start.";
   throw new Error("WebGL unavailable");
@@ -86,6 +86,7 @@ precision highp float;
 varying vec2 uv;
 uniform vec2 res;
 uniform vec2 look;
+uniform vec2 travel;
 uniform float time;
 uniform float qi;
 uniform float standing;
@@ -102,8 +103,8 @@ vec3 sky(float y){
 }
 void main(){
   vec2 q=(gl_FragCoord.xy-.5*res.xy)/res.y;
-  q.x += look.x*.09;
-  q.y += look.y*.055;
+  q.x += look.x*.09 + travel.x*.16;
+  q.y += look.y*.055 + travel.y*.08;
 
   vec3 col=sky(q.y);
 
@@ -173,15 +174,28 @@ const loc=gl.getAttribLocation(program,"p");gl.enableVertexAttribArray(loc);gl.v
 const U=Object.fromEntries(["res","look","travel","time","qi","standing","secrecy"].map(k=>[k,gl.getUniformLocation(program,k)]));
 
 let state={protagonist:{qi:3,standing:0,secrecy:5},eventCount:5};
-let look=[0,0],target=[0,0];
+let look=[0,0],target=[0,0],travel=[0,0];
+const pressed=new Set();
+const moveKeys=new Set(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]);
+addEventListener("keydown",e=>{if(moveKeys.has(e.code)){pressed.add(e.code);e.preventDefault()}});
+addEventListener("keyup",e=>pressed.delete(e.code));
+addEventListener("blur",()=>pressed.clear());
+let previousFrame=0;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function resize(){const d=Math.min(devicePixelRatio||1,2);const w=Math.max(1,innerWidth*d),h=Math.max(1,innerHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}}
 function frame(ms){
   resize();
+  const dt=previousFrame ? Math.min((ms-previousFrame)/1000,.05) : 0;
+  previousFrame=ms;
+  const dx=Number(pressed.has("KeyD")||pressed.has("ArrowRight"))-Number(pressed.has("KeyA")||pressed.has("ArrowLeft"));
+  const dy=Number(pressed.has("KeyW")||pressed.has("ArrowUp"))-Number(pressed.has("KeyS")||pressed.has("ArrowDown"));
+  const scale=dt/Math.max(1,Math.hypot(dx,dy));
+  travel[0]+=dx*scale;travel[1]+=dy*scale;
   look[0]+=(target[0]-look[0])*.035;look[1]+=(target[1]-look[1])*.035;
   gl.uniform2f(U.res,canvas.width,canvas.height);
   gl.uniform2f(U.look,look[0],look[1]);
+  gl.uniform2f(U.travel,travel[0],travel[1]);
   gl.uniform1f(U.time,reduced?0:ms/1000);
   gl.uniform1f(U.qi,state.protagonist.qi);
   gl.uniform1f(U.standing,state.protagonist.standing);
