@@ -57,6 +57,8 @@ export class RealityGraph {
         this.#edges.set(mutation.edgeId, { ...current, status: "superseded" });
         break;
       }
+      default:
+        throw new Error("Unsupported reality mutation");
     }
 
     this.#events.push(structuredClone(event));
