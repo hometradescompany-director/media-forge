@@ -1,5 +1,8 @@
 name: core-ci
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main]
@@ -9,16 +12,23 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test
       - run: bunx playwright install --with-deps chromium
       - run: bun run test:browser
         env:
           MEDIA_FORGE_MIN_CHROMIUM_MAJOR: "153"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: media-browser-smoke-evidence
