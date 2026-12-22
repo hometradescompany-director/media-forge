@@ -71,3 +71,8 @@ bun run demo:dev
 ## Engineering doctrine
 
 For the shared **POS Systems / “Welcome to the Shit Show”** engineering posture and its application in this repository, see [README.POS.md](README.POS.md).
+
+
+## Personhood game genome
+
+The [progression chromosome](docs/PERSONHOOD_GAME_GENOME.md) defines independent maturity, wisdom, capability and compassion axes, the Middle Way and bounded incubation for the Palace/PAN and World game architecture. The runtime projects explicit event-backed assessments from the existing Reality Graph and exposes them in the protagonist’s own System status when present. No live PAN or world-server federation is implied.

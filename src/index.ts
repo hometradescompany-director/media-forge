@@ -48,3 +48,5 @@ export * from "./genres/xianxia/narrator.js";
 export * from "./genres/xianxia/system.js";
 export * from "./genres/xianxia/experience.js";
 export * from "./genres/xianxia/knowledge.js";
+
+export * from "./runtime/personhood-genome.js";

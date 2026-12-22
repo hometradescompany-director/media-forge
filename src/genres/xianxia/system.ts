@@ -1,3 +1,4 @@
+import { PERSONHOOD_AXES, projectPersonhoodGenome } from "../../runtime/personhood-genome.js";
 import { projectXianxiaKnowledge, knowledgeNarratorFacts } from "./knowledge.js";
 import type { XianxiaAgencySession } from "./agency.js";
 import { projectionFrontier, type XianxiaProjectionTurn } from "./projection-boundary.js";
@@ -68,6 +69,12 @@ export function projectXianxiaSystem(
   );
 
   if (actor && profile.capabilities.includes("status")) {
+    const genome = projectPersonhoodGenome(frontier.graph, session.worldId, session.ids.protagonistId);
+    const assessed = PERSONHOOD_AXES.some(axis => genome.axes[axis] !== null);
+    const axisSources = PERSONHOOD_AXES.flatMap(axis => {
+      const reading = genome.axes[axis];
+      return reading ? [reading.assessmentEventId, ...reading.evidenceEventIds] : [];
+    });
     notices.push({
       id: `system:${profile.id}:${turn.packet.intentId}:status`,
       title: "STATUS",
@@ -75,10 +82,13 @@ export function projectXianxiaSystem(
         `Qi: ${String(actor.attributes.qi ?? "unknown")}`,
         `Realm: ${String(actor.attributes.realm ?? "unknown")}`,
         `Standing: ${String(actor.attributes.standing ?? "unknown")}`,
+        ...(assessed ? PERSONHOOD_AXES.map(axis =>
+          `${axis[0]!.toUpperCase()}${axis.slice(1)}: ${genome.axes[axis]?.level ?? "unassessed"}`
+        ) : []),
       ].join(" · "),
       capability: "status",
       confidence: profile.reliability === "authoritative-self-state" ? 1 : profile.reliability === "fallible" ? 0.62 : 0.9,
-      sourceEventIds: [...new Set([...(actorEvent ? [actorEvent.id] : []), ...frontier.sourceEventIds])],
+      sourceEventIds: [...new Set([...(actorEvent ? [actorEvent.id] : []), ...frontier.sourceEventIds, ...axisSources])],
     });
   }
 
@@ -118,3 +128,4 @@ export const MERCHANT_SYSTEM: XianxiaSystemProfile = {
   reliability: "fallible",
   canMutateCanon: false,
 };
+
