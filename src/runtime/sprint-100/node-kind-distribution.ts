@@ -1,0 +1,3 @@
+import{RealityGraph}from"../../reality-graph.js";
+export interface NodeKindDistributionProjection{feature:"node-kind-distribution";total:number;buckets:Readonly<Record<string,number>>;subjects:readonly string[];findings:readonly string[];}
+export function projectNodeKindDistribution(graph:RealityGraph):NodeKindDistributionProjection{const nodes=graph.snapshot().nodes;const buckets:Record<string,number>={};const subjects:string[]=[];const findings:string[]=[];for(const n of nodes)buckets[n.kind]=(buckets[n.kind]??0)+1;return{feature:"node-kind-distribution",total:nodes.length,buckets:Object.fromEntries(Object.entries(buckets).sort(([a],[b])=>a.localeCompare(b))),subjects:subjects.sort(),findings:findings.sort()};}
