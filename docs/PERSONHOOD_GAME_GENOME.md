@@ -77,3 +77,62 @@ mis-transcribed term is not part of this doctrine or a gameplay rule.
 The original conversation is not edited or erased; this dated correction
 supersedes its erroneous wording. Only the correction necessary for the
 game is recorded here, not private conversational material.
+
+
+## Paired-instance inheritance — 22 December 2026
+
+`GameGenomeInheritance/v1` binds this same genome to separate Palace and World
+Reality Graph histories. `createPalaceGenomeInstance` initializes a local
+private-world seed; the existing Xianxia World runtime consumes the same
+assessments via its historical System projection. Both have four unassessed axes
+at birth unless canonical evidence supports a value.
+
+A trusted custodian must authenticate the owner outside this in-process
+contract and commit a canonical owner-confirmed `gameGenomeGrant` event in the
+source history. It binds the source and destination instances/subjects, exact
+assessment event IDs, a purpose-scoped opaque transfer reference, and an expiry.
+A receiving resolver explicitly accepts that grant. The source projection must
+still match the consented assessment IDs; stale, revoked, expired, misbound,
+unknown, or conflicting grants fail closed. Missing axes remain unassessed.
+The same rules work in either direction. Current v1 imports are seed-only:
+existing local assessments are never silently replaced. Subsequent recombination
+requires an explicit reconciliation rule rather than choosing a higher score.
+
+The receiving graph appends a local inheritance evidence event, then independent
+axis assessments. The local receipt contains the opaque transfer reference,
+instance kinds and selected axes; the actual source grant and its supporting
+event IDs remain with the source custodian. Raw observations, screenshots,
+private asset IDs, age, XP, permission and authority state do not cross.
+Serialized replay preserves the receiving history without rewriting either
+world. This contract does not assert authenticated remote transport, a hosted
+PAN/UI, multiplayer, source-asset storage, or a live device/Node connector.
+
+## Source component custody
+
+Capture references are not free-standing assertions: at least one nonempty
+distinct source asset ID is required. An actual screenshot, capture file or
+component-generated observation must be retained by its custodian and referenced
+by the corresponding capture record; an identifier alone is not proof that
+bytes exist. A component such as Solitaire is a possible observation source,
+not a source of automatic maturity, wisdom, capability or compassion scores.
+Device/environment observations are opt-in, local/private by default, and
+need an explicit capture and sharing boundary. An EEG or other bodily signal
+would be a separate sensitive, optional source, not inferred personhood.
+The bridge transports only consented fictional game assessments, not telemetry.
+
+### Verification witness: PR #260
+
+- Canonical merged commit: `29f766cb40e503a5265522f9f350852021df66dc`.
+- Tested PR head: `ee653bbcc9b09b2079b18ef51d42c0e086f7ae7e`.
+- [core-ci run 50956319013](https://github.com/hometradescompany-director/media-forge/actions/runs/50956319013):
+  typecheck, Node test suite, Chromium browser verification (2 passed), evidence upload.
+- [bun-compat run 50956319050](https://github.com/hometradescompany-director/media-forge/actions/runs/50956319050):
+  123 pass, 0 fail, across 41 files; compatibility build passed.
+- [Browser smoke evidence artifact 17504129471](https://github.com/hometradescompany-director/media-forge/actions/runs/50956319013/artifacts/17504129471):
+  380282 bytes, GitHub-reported SHA-256
+  `8dd0e4ea0e43ce538a87245193bc8208959d19240be9430f7fb0dfe8ba047162`.
+  This is the run's source-asset reference and recorded digest, not a claim
+  that the artifact was independently downloaded and hashed here.
+- Founder-provided screenshots are supplemental private source assets, not
+  substitutes for the exact-head hosted CI run; no private screenshot is
+  republished to this repository.
