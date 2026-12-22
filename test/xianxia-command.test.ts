@@ -130,7 +130,7 @@ test("complex author language can become a rich semantic frame without a verb wh
   const committed = commitXianxiaTurn(
     session,
     proposal,
-    "author:jarrod"
+    "author:fixture-operator"
   );
 
   const after = session.graph.node(session.ids.rivalId);
@@ -219,7 +219,7 @@ test("requesting death does not guarantee death when world state cannot support 
     continuation: { mode: "advance" as const },
     provenance: {
       sourceType: "human" as const,
-      sourceId: "author:jarrod",
+      sourceId: "author:fixture-operator",
     },
   };
 
@@ -229,7 +229,7 @@ test("requesting death does not guarantee death when world state cannot support 
     proposal.resolution.failedGoalIds.includes("goal:kill")
   );
 
-  commitXianxiaTurn(session, proposal, "author:jarrod");
+  commitXianxiaTurn(session, proposal, "author:fixture-operator");
 
   assert.equal(
     session.graph.node(session.ids.rivalId)?.attributes.lifeState,
@@ -261,7 +261,7 @@ test("unknown semantic intent is preserved and blocked instead of guessed", () =
     continuation: { mode: "hold" as const },
     provenance: {
       sourceType: "human" as const,
-      sourceId: "author:jarrod",
+      sourceId: "author:fixture-operator",
     },
   };
 
