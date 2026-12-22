@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";import test from "node:test";import type {RealityEvent} from "../src/contracts.js";import {RealityGraph} from "../src/reality-graph.js";import{projectSystemEventAttribution}from"../src/runtime/sprint-100/system-event-attribution.js";
+const e:RealityEvent={id:"e1",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:01Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"human:a"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("System event attribution audit deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectSystemEventAttribution(g),projectSystemEventAttribution(g));});
+test("System event attribution audit empty-safe",()=>{assert.equal(projectSystemEventAttribution(new RealityGraph()).total,0);});
+test("System event attribution audit read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectSystemEventAttribution(g);assert.deepEqual(g.snapshot(),before);});
