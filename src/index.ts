@@ -50,3 +50,5 @@ export * from "./genres/xianxia/experience.js";
 export * from "./genres/xianxia/knowledge.js";
 
 export * from "./runtime/personhood-genome.js";
+
+export * from "./runtime/game-genome-inheritance.js";
