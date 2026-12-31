@@ -5,7 +5,7 @@ infinite continuity canvas — is its first application and interface surface.
 
 ## Identity and lineage
 
-- Repository: `hometradescompany-director/media-forge` (private)
+- Repository: `hometradescompany-director/media-forge` (public repository; reuse remains subject to its license)
 - Root product: **Media Forge**
 - First application surface: **World Weaver**
 - Historical / current names for the same lineage: **The Forge**,
