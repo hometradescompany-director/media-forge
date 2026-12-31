@@ -25,6 +25,8 @@ import {
 } from "../genres/xianxia/turn.js";
 import { frameOpenIntent } from "../runtime/open-intent.js";
 
+import { LESSONS, evaluateLesson, commitEducationTrial } from "../genres/xianxia/education.js";
+
 const SAVE_PATH = resolve(
   process.env.REALITY_GENERATOR_SAVE ?? ".reality-generator/xianxia-agency.json"
 );
@@ -83,6 +85,7 @@ function printHelp(): void {
       "Commands:",
       "  Write what Lin Jian attempts in ordinary language.",
       "  force / guile / restraint still work as direct fallback choices.",
+      "  learn    open the Education trials",
       "  status   show current canonical state",
       "  history  show recent event receipts",
       "  save     write the event log now",
@@ -271,6 +274,30 @@ async function main(): Promise<void> {
       }
       if (command === "help") {
         printHelp();
+        continue;
+      }
+      if (command === "learn") {
+        for (const lesson of LESSONS) output.write(lesson.id + " · " + lesson.lore + "\n");
+        const id = (await rl.question("Choose a lesson ID (or enter to return): ")).trim();
+        const lesson = LESSONS.find(l => l.id === id);
+        if (!lesson) continue;
+        output.write(lesson.question + "\n");
+        const rawInput = (await rl.question(lesson.variable + " [" + lesson.min + "–" + lesson.max + "]: ")).trim();
+        const rawPrediction = (await rl.question("Predict the result: ")).trim();
+        if (!rawInput || !rawPrediction) { output.write("Trial cancelled.\n"); continue; }
+        const trialInput = Number(rawInput), prediction = Number(rawPrediction);
+        try {
+          const result = evaluateLesson(id, trialInput, prediction);
+          output.write("Observed: " + result.outcome + (result.passed ? " · prediction matched" : " · revise your prediction") + "\n");
+          output.write(lesson.explanation + "\n" + lesson.boundary + "\n");
+          if (await confirm(rl, "Record this experiment in the chronicle? [y/N]: ")) {
+            const receipt = commitEducationTrial(session, id, trialInput, prediction, true, new Date().toISOString());
+            output.write("Witness: " + receipt.eventId + "\n");
+            await saveSession(session);
+          }
+        } catch (error) {
+          output.write("Trial not recorded: " + (error instanceof Error ? error.message : String(error)) + "\n");
+        }
         continue;
       }
       if (command === "status") {
