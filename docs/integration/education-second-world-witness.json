@@ -1,0 +1,34 @@
+{
+  "contract": "AtlasEducationSecondWorldWitness/v1",
+  "standing": "local pre-PR; remote checks pending",
+  "atlas_parent": "a6ee12482d8eb9d599a6b6fc4026fb03b5df8d60",
+  "media_parent": "5bacf7f22b620e7dc4b5156c26edc581be2fad3f",
+  "previous_archive_sha256": "7a4112a94e7af2f2f92e0b1d8307cc17b6cb8bb7eef29370219ac3c8ba56d57a",
+  "previous_curriculum_sha256": "17918e7e00f1f22a5222eff569d6fc7764d0ad8236a376338e0c781e9edbb730",
+  "curriculum_sha256": "6765a5652797f0d5f1468f84cd14ea0d084414d7fc9027b0913cdf3936f3a304",
+  "change": "Prettier-only canonical format normalization; regenerated browser and Media Forge projections. Strategy legacy identifier retained. Responsive rail moved to lg; route crawler validates exact public documents by existence, HTTP status, content, and interactive browser assertions.",
+  "holons_failed_run": 52978387472,
+  "holons_previous_failures": {
+    "tablet_scroll_width": 778,
+    "viewport": 768,
+    "unregistered_static_route": "/education/hermes.html",
+    "affected_routes": 4
+  },
+  "local": {
+    "atlas_education_node": 7,
+    "media_forge_unit_contract": 143,
+    "all_input_positions": 95,
+    "fictional_trial_events": 18,
+    "matched": 9,
+    "unmatched": 9,
+    "replay_exact": true,
+    "hermes_python": 18
+  },
+  "media_receipts": {
+    "docs/integration/education-world-replay.json": "4413de460b40dfb313b57b651a042c0d2229bb5d0012c0c0265f0e50c62c31a8",
+    "docs/integration/education-trials.json": "07e8badc6e9d4f2248594fa330c45527971d7ad9cdb31ae169a9a974636f1e4a"
+  },
+  "live_provider_calls": 0,
+  "lovable_build_credits": 0,
+  "deployment": "not attempted"
+}
