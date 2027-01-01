@@ -1,0 +1,127 @@
+{
+  "schema": "RenderFieldLocalWitness/v1",
+  "observedAt": "2027-01-01T04:34:53.124Z",
+  "sourceRepository": "hometradescompany-director/media-forge",
+  "sourceBaseCommit": "3df39ea1b0bad533b8e157c4b9b20b4026bece2a",
+  "sourceExecution": "Pinned source closure extracted by connector, actual existing exporter executed with Node 24 experimental TypeScript transform and local .js-to-.ts resolution hook. No Bun execution in this environment.",
+  "exportedJsonFiles": 110,
+  "facetCount": 100,
+  "dependencyEdges": 180,
+  "sourceEventIds": [
+    "event:seed:world",
+    "event:seed:protagonist",
+    "event:seed:rival",
+    "event:seed:sect",
+    "event:seed:location"
+  ],
+  "packSha256": "5eeb0daabcee5c25b3446fb07ad61e5b5644a9fd6b6cde8e5ad82e8de9b8d1d1",
+  "manifestSha256": "e6b4cbf00fc3ad3a1dff88a5363100029efe74a6f2f1737b5d346984fd794149",
+  "indexSha256": "2b10b3bcdbdc0043123766faa5ee59278be5b5482dd8a3712b0e1aa1d4176b28",
+  "graphSha256": "7cbbf9a32f33bbced378a5aeae1fecfa0ba3720bbe4440ac980e5fccfa12396b",
+  "commandSha256": "f1cf1b8b5de4231586c1223013be09d39319415ada906f4a67cc6e0d962e8b49",
+  "referenceSha256": "0525e15cf53fb723f0d09275a7b9437cb65306a0a477846c644013362a3be49a",
+  "dimensions": [
+    160,
+    128
+  ],
+  "rectangles": 105,
+  "rgbaBytes": 81920,
+  "tests": {
+    "nodeTestPassed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "javascriptSyntax": "pass",
+    "pythonSyntax": "pass"
+  },
+  "backends": [
+    {
+      "backend": "cpu",
+      "status": "passed",
+      "matching": true,
+      "differentBytes": 0,
+      "sha256": "0525e15cf53fb723f0d09275a7b9437cb65306a0a477846c644013362a3be49a",
+      "detail": {
+        "runtime": "v24.24.0"
+      },
+      "samples": 20,
+      "timingMs": {
+        "min": 0.20188300000000936,
+        "median": 0.3844270000000023,
+        "max": 0.7155340000000052
+      },
+      "measurement": "warm render/readback incl transport"
+    },
+    {
+      "backend": "canvas",
+      "status": "not-requested"
+    },
+    {
+      "backend": "css",
+      "status": "not-requested"
+    },
+    {
+      "backend": "webgl",
+      "status": "not-requested"
+    },
+    {
+      "backend": "java",
+      "status": "passed",
+      "matching": true,
+      "differentBytes": 0,
+      "sha256": "0525e15cf53fb723f0d09275a7b9437cb65306a0a477846c644013362a3be49a",
+      "detail": {
+        "version": "openjdk 21.0.13.1 2026-11-17",
+        "method": "Java2D"
+      },
+      "samples": 1,
+      "timingMs": {
+        "min": 689.698347,
+        "median": 689.698347,
+        "max": 689.698347
+      },
+      "measurement": "cold process start/build/render/readback"
+    },
+    {
+      "backend": "vhdl",
+      "status": "not-requested"
+    },
+    {
+      "backend": "metal",
+      "status": "not-requested"
+    },
+    {
+      "backend": "tpu",
+      "status": "not-requested"
+    }
+  ],
+  "blockedBrowserAttempt": "Playwright attempted Canvas, CSS and WebGL; Chromium launcher pointed to missing /usr/lib/chromium/chromium. No browser parity claimed.",
+  "remaining": [
+    "Bun compatibility and Chromium/VHDL parity require GitHub Actions.",
+    "Metal and TPU require compatible authorized existing hardware; not executed.",
+    "No live Atlas witness persistence, historic ghost driver, production game, product release, or Google comparison claimed."
+  ],
+  "sourceClosureSha256": {
+    "src/cli/export-xianxia-render-pack.ts": "8d75e80a8f681a4c587b2d286a4b7afa219e2ece450b14b73beada5cae79377c",
+    "src/contracts.ts": "fcc6baa5d3ee876a690d62a50410178dcf8c36c8d574d405b976faf0d69ec092",
+    "src/genres/xianxia/agency.ts": "dbc128f0990f1aeff5b29348f124d4ed29ffc31a53cb481623639ca184eb595f",
+    "src/genres/xianxia/render-facets.ts": "7bc060b4a83c1e66f36f6afea9bbf76b99a735439a154e7b8b4d8218fda90438",
+    "src/genres/xianxia/render-pack.ts": "8b9bd881c1a00991e7caba6b263bb8d7f31068de1eb43f744f9f84c86939513d",
+    "src/reality-graph.ts": "e9fd1d839398b58a38ba2ae45826e54c27286903cc46778291810a9090f753ba",
+    "src/runtime/evaluation.ts": "e42af2e93122137a324b556e08dfe025d0d0c58c5db0c1af738f850380647a78",
+    "src/runtime/mutation-target.ts": "8dcdd6dbe47150f18f81ccbd38edf7f9992c01ee3d6caa159c2021cef508a482"
+  },
+  "newFilesSha256": {
+    "bench/render-field/README.md": "ad5ddb38c04f91dc6b99edf3be1dd5326da88290c08ffa0dff81bcab97cfcecc",
+    "bench/render-field/RenderField.java": "9cd98c971c0e91b8b92d1887f0b2871b83e1b24c92905dbeef5be609d0fa6dbc",
+    "bench/render-field/browser.mjs": "913dad3d7d24f45c98ae5d6abe9999b4c5847e7d68a9123c4c8b30d3e3695db9",
+    "bench/render-field/compositor.vhd": "f054e612007ad4da72cda511fa8b90648c022586c180b158c86f60d639a4b71f",
+    "bench/render-field/field.metal": "4f608de8300374a3b4e6106ca85fcf2fa9dfae3c943c4b01d20cd6ad5ed4ef53",
+    "bench/render-field/field.mjs": "8d1fd1f5c63a99a7ba59b68d1138ad9b3f1699d1f1a65f98dfd3ce69cc9d151e",
+    "bench/render-field/field.test.mjs": "6e457a209d262f59a47bdd8d61de503458c4dddaacedb4544ff88ffa8b932a52",
+    "bench/render-field/metal-driver.swift": "8fd5671dfffacf949d927845a6e521d2142abd8eaaea877f20541ebd373832e6",
+    "bench/render-field/native.mjs": "6d4d031dfb9822e3187a11b6c867af411a03e0cc1578b9848f3380244172a0a5",
+    "bench/render-field/run.mjs": "48c3646e50a8d4ea032af4cc3a3eca56545e8622ede361f865caa9323d2a0830",
+    "bench/render-field/tpu-driver.py": "ee790f400aefed414f084f986deb52efc4eac53657d7894cb1b48fbb6b6e1fd1",
+    ".github/workflows/render-field.yml": "b12a01b34f7252b5dec74296b17d0a5f494b0cc89e06b20b8e9c9e903626ae09"
+  }
+}
