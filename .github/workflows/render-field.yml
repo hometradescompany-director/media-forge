@@ -1,0 +1,63 @@
+name: reality-generator-render-field
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - "bench/render-field/**"
+      - "src/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/render-field.yml"
+  push:
+    branches: [main]
+    paths:
+      - "bench/render-field/**"
+      - "src/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/render-field.yml"
+  workflow_dispatch:
+
+jobs:
+  reference-and-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - name: Install existing locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Chromium and VHDL simulator
+        run: |
+          bunx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ghdl
+          java --version
+          ghdl --version
+      - name: Export canonical render pack
+        run: bun run render:xianxia-json test-results/render-field-pack
+      - name: Contract and adversarial tests (Bun and Node)
+        env:
+          RENDER_FIELD_PACK: test-results/render-field-pack
+        run: |
+          bun test bench/render-field/field.test.mjs
+          node --test bench/render-field/field.test.mjs
+      - name: Cross-backend byte parity (required)
+        run: |
+          node bench/render-field/run.mjs --pack test-results/render-field-pack --out test-results/render-field --backends cpu,canvas,css,webgl,java,vhdl
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: reality-generator-render-field-witness
+          path: test-results/render-field/
+          if-no-files-found: warn
