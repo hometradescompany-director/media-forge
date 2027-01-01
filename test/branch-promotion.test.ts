@@ -75,7 +75,7 @@ test("clean branch promotion requires explicit human authority", () => {
     parent,
     branch,
     plan,
-    "author:jarrod",
+    "author:fixture-operator",
     "2026-09-20T00:02:00Z"
   );
 
@@ -85,7 +85,7 @@ test("clean branch promotion requires explicit human authority", () => {
 
   const promotion = parent.events().at(-1);
   assert.equal(promotion?.provenance.sourceId, "event:branch:a");
-  assert.equal(promotion?.provenance.actorId, "author:jarrod");
+  assert.equal(promotion?.provenance.actorId, "author:fixture-operator");
 });
 
 test("parent movement after planning invalidates promotion", () => {
@@ -138,7 +138,7 @@ test("parent movement after planning invalidates promotion", () => {
         parent,
         branch,
         plan,
-        "author:jarrod",
+        "author:fixture-operator",
         "2026-09-20T00:03:00Z"
       ),
     /Parent moved/

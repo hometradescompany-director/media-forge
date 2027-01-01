@@ -15,7 +15,7 @@ test("Xianxia choice remains non-canonical until explicitly committed", () => {
     session,
     "scene:jaded-bell",
     "force",
-    "author:jarrod"
+    "author:fixture-operator"
   );
 
   assert.equal(session.graph.node(session.ids.protagonistId)?.version, before?.version);
@@ -24,7 +24,7 @@ test("Xianxia choice remains non-canonical until explicitly committed", () => {
   const chronicle = commitXianxiaChoice(
     session,
     proposal,
-    "author:jarrod"
+    "author:fixture-operator"
   );
 
   const after = session.graph.node(session.ids.protagonistId);
@@ -39,7 +39,7 @@ test("commit records a human authority boundary", () => {
     session,
     "scene:2",
     "guile",
-    "author:jarrod"
+    "author:fixture-operator"
   );
 
   assert.throws(
