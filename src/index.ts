@@ -20,7 +20,7 @@ export * from "./production/presence.js";
 export * from "./production/reunion-package.js";
 export * from "./production/review.js";
 
-export * from "./runtime/evaluation.js";
+export * from "./runtime/evaluation.js";\nexport * from "./runtime/canon-policy.js";\nexport * from "./runtime/canon-commit.js";\nexport * from "./runtime/canon-verification.js";
 export * from "./runtime/replay.js";
 export * from "./runtime/intent-resolution.js";
 export * from "./runtime/open-intent.js";
