@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectCanonicalChurn}from"../src/runtime/sprint-100/canonical-churn.js";
+const e:RealityEvent={id:"e1",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Canonical churn report deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectCanonicalChurn(g),projectCanonicalChurn(g));});
+test("Canonical churn report empty-safe",()=>assert.equal(projectCanonicalChurn(new RealityGraph()).totalEvents,0));
+test("Canonical churn report read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectCanonicalChurn(g);assert.deepEqual(g.snapshot(),before);});
