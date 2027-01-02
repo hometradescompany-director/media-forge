@@ -1,0 +1,8 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectCausalPaths}from"../src/runtime/sprint-100/causal-paths.js";
+const w:RealityEvent={id:"e:w",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+const a:RealityEvent={...w,id:"e:a",mutation:{type:"upsert_node",node:{id:"a",kind:"character",name:"A",status:"canonical",attributes:{},version:1}}};
+const b:RealityEvent={...w,id:"e:b",mutation:{type:"upsert_node",node:{id:"b",kind:"character",name:"B",status:"canonical",attributes:{},version:1}}};
+function fixture(){const g=new RealityGraph();g.append(w);g.append(a);g.append(b);g.append({...w,id:"e:e1",mutation:{type:"upsert_edge",edge:{id:"edge:1",kind:"causes",from:"a",to:"b",status:"canonical"}}});return g;}
+test("Causal path projection is deterministic",()=>{const g=fixture();assert.deepEqual(projectCausalPaths(g),projectCausalPaths(g));});
+test("Causal path projection is empty-safe",()=>{const r=projectCausalPaths(new RealityGraph());assert.equal(r.feature,"causal-paths");});
+test("Causal path projection is read-only",()=>{const g=fixture();const before=g.snapshot();projectCausalPaths(g);assert.deepEqual(g.snapshot(),before);});
