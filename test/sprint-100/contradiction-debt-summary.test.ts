@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectContradictionDebtSummary}from"../src/runtime/sprint-100/contradiction-debt-summary.js";
+const e:RealityEvent={id:"e",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Contradiction debt summary deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectContradictionDebtSummary(g),projectContradictionDebtSummary(g));});
+test("Contradiction debt summary empty-safe",()=>{const r=projectContradictionDebtSummary(new RealityGraph());assert.equal(r.feature,"contradiction-debt-summary");});
+test("Contradiction debt summary read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectContradictionDebtSummary(g);assert.deepEqual(g.snapshot(),before);});
