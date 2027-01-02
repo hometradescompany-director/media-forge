@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectRelationshipDensity}from"../src/runtime/sprint-100/relationship-density.js";
+const e:RealityEvent={id:"e",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Relationship density report deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectRelationshipDensity(g),projectRelationshipDensity(g));});
+test("Relationship density report empty-safe",()=>{const r=projectRelationshipDensity(new RealityGraph());assert.equal(r.feature,"relationship-density");});
+test("Relationship density report read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectRelationshipDensity(g);assert.deepEqual(g.snapshot(),before);});
