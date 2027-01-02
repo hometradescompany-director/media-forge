@@ -78,3 +78,63 @@ The intended build order after the core graph is:
 6. generation adapters;
 7. review and canon-promotion workflow;
 8. production package export.
+
+
+## Attention topology
+
+The persistent-world runtime separates **world existence** from **attention**.
+
+```text
+Reality Graph
+   |
+   +--> finite SpotlightProjection
+   |        |
+   |        +--> foreground
+   |
+   +--> append-only RealityEvents
+            |
+            +--> causal wake
+                     |
+                     +--> bounded ContinuityWorkPlan
+                              |
+                              +--> background work
+                              +--> deferred reality
+```
+
+This is a projection and scheduling topology, not a second truth store.
+
+### Attention laws
+
+1. Finite spotlight, persistent world.
+2. Finite compute, persistent world.
+3. Deferred does not mean deleted, demoted, frozen or irrelevant.
+4. Causal relevance wakes continuity; elapsed wall-clock time does not have to.
+5. A wake plan is attention metadata, not a state transition.
+6. Attention planning never changes canon.
+7. Projection inputs are bound to an observed event frontier; stale views do not silently operate on newer reality.
+
+### Developmental provenance
+
+#### 2026-09-20 — original spotlight / continuity / wake line
+
+PRs #20, #25 and #26 first encoded the finite-spotlight, bounded-background and causal-wake ideas on the earlier WorldState / Reality Engine ancestry.
+
+Those PRs are preserved as historical implementation events. Their CI runs failed on that retired line before product verification completed. They were subsequently superseded rather than rewritten or silently treated as successful.
+
+#### 2026-09-20 — reconciled green attention line
+
+The same architectural ideas were rebuilt directly on the governing Reality Graph:
+
+- PR #27: finite spotlight over active Reality Graph topology;
+- PR #28: bounded off-screen continuity work;
+- PR #29: event-driven causal wake with source RealityEvent IDs preserved;
+- PR #31: composed attention cycle joining spotlight, wake and background budget.
+
+Observed validation:
+
+- PR #27 head `1106bf6a4e9ca26f3e451c990720457658dd6d49`: `core-ci` success;
+- PR #28 head `8386aa3e75b83758308b84a4bdff646aa1a62cad`: `core-ci` success;
+- PR #29 head `403bc13c53ee29437b2c9a6c1a42efe3c3e022c9`: `core-ci` success;
+- PR #31 head `ae324f4d70568802ecc4a5d5317839f458d48b0c`: `core-ci` success.
+
+The earlier failed line and the later successful line remain separate provenance events connected by a supersession relationship. The current governing implementation is the green Reality Graph line.
