@@ -1,0 +1,7 @@
+import type { HumanReview } from "../../production/review.js";
+export interface ReviewGapReportProjection{feature:"review-gap-report";approved:readonly string[];rejected:readonly string[];changesRequested:readonly string[];unreviewed:readonly string[];findings:readonly string[];}
+export function projectReviewGapReport(subjectIds:readonly string[],reviews:readonly HumanReview[]):ReviewGapReportProjection{
+ const approved:string[]=[],rejected:string[]=[],changesRequested:string[]=[],unreviewed:string[]=[],findings:string[]=[];
+ for(const subjectId of [...subjectIds].sort()){const subjectReviews=reviews.filter(r=>r.subjectId===subjectId).sort((a,b)=>Date.parse(a.decidedAt)-Date.parse(b.decidedAt)||a.reviewId.localeCompare(b.reviewId));const latest=subjectReviews.at(-1);if(!latest){unreviewed.push(subjectId);findings.push(subjectId+":no review");continue;}if(latest.decision==="approved")approved.push(subjectId);else if(latest.decision==="rejected")rejected.push(subjectId);else changesRequested.push(subjectId);if(!latest.rationale.trim())findings.push(subjectId+":latest review missing rationale");}
+ return{feature:"review-gap-report",approved,rejected,changesRequested,unreviewed,findings:findings.sort()};
+}
