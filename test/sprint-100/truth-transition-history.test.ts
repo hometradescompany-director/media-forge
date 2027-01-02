@@ -1,0 +1,5 @@
+import assert from"node:assert/strict";import test from"node:test";import type{RealityEvent}from"../src/contracts.js";import{RealityGraph}from"../src/reality-graph.js";import{projectTruthTransitionHistory}from"../src/runtime/sprint-100/truth-transition-history.js";
+const e:RealityEvent={id:"e1",worldId:"w",occurredAt:"2026-09-21T00:00:00Z",recordedAt:"2026-09-21T00:00:00Z",provenance:{sourceType:"human",sourceId:"fixture",actorId:"h"},mutation:{type:"upsert_node",node:{id:"w",kind:"world",name:"W",status:"canonical",attributes:{},version:1}}};
+test("Truth-state transition history deterministic",()=>{const g=new RealityGraph();g.append(e);assert.deepEqual(projectTruthTransitionHistory(g),projectTruthTransitionHistory(g));});
+test("Truth-state transition history empty-safe",()=>assert.equal(projectTruthTransitionHistory(new RealityGraph()).totalEvents,0));
+test("Truth-state transition history read-only",()=>{const g=new RealityGraph();g.append(e);const before=g.snapshot();projectTruthTransitionHistory(g);assert.deepEqual(g.snapshot(),before);});
